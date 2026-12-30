@@ -31,9 +31,10 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 
 Only what was confirmed on real hardware is listed here.
 
-| Model | Type | Driver version | Verified | Notes |
-|---|---|---|---|---|
-| Traeger WiFire grill (model number to be added) | Pellet grill | 1.0.0 (before date versions) | Sign-in with the current Traeger endpoints, grill list, live updates, Super Smoke on from Control4 (the Traeger app followed) | |
+| Model | Type | Firmware | Driver version | Verified | Notes |
+|---|---|---|---|---|---|
+| Traeger WiFire grill, cloud device type 2106 (model name to be added) | Pellet grill, 500 F max, pellet sensor, Super Smoke | Firmware 02.02.05 | Agent 2026.12.30.1 | Sign-in with the current Traeger endpoints, grill list, live updates, status (state, temperatures, pellet level) | |
+| Same grill | | Firmware 02.02.05 | 1.0.0 (before date versions) | Super Smoke on from Control4 (the Traeger app followed) | |
 
 Control4 controller tested: CORE 3 running OS 4.2.1
 
