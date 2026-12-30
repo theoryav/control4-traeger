@@ -35,7 +35,7 @@ Only what was confirmed on real hardware is listed here.
 |---|---|---|---|---|
 | Traeger WiFire grill (model number to be added) | Pellet grill | 1.0.0 (before date versions) | Sign-in with the current Traeger endpoints, grill list, live updates, Super Smoke on from Control4 (the Traeger app followed) | |
 
-Control4 OS tested: 4.2.1
+Control4 controller tested: CORE 3 running OS 4.2.1
 
 ## Untested or partly tested
 
