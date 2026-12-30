@@ -1,0 +1,583 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY. Unofficial Traeger WiFire cloud protocol.</copyright>
+	<manufacturer>THEORY</manufacturer>
+	<creator>Steven Stogrin</creator>
+	<name>Traeger Grill</name>
+	<model>Traeger WiFire Grill</model>
+	<created>11/02/2026 19:30</created>
+	<modified>12/30/2026 21:30</modified>
+	<version>2026123001</version>
+	<control>lua_gen</control>
+	<controlmethod>IP</controlmethod>
+	<driver>DriverWorks</driver>
+	<minimum_os_version>3.3.0</minimum_os_version>
+	<small image_source="c4z">icons/device_sm.png</small>
+	<large image_source="c4z">icons/device_lg.png</large>
+	<proxies>
+		<proxy proxybindingid="5001" primary="True" name="Traeger Grill">thermostatV2</proxy>
+	</proxies>
+	<capabilities>
+		<has_temperature>True</has_temperature>
+		<can_heat>True</can_heat>
+		<can_cool>False</can_cool>
+		<can_auto>False</can_auto>
+		<can_do_auto>False</can_do_auto>
+		<has_single_setpoint>True</has_single_setpoint>
+		<can_change_scale>True</can_change_scale>
+		<has_connection_status>True</has_connection_status>
+		<has_humidity>False</has_humidity>
+		<has_extras>True</has_extras>
+		<has_vacation_mode>False</has_vacation_mode>
+		<has_remote_sensor>False</has_remote_sensor>
+		<has_outdoor_temperature>False</has_outdoor_temperature>
+		<can_preset>False</can_preset>
+		<can_preset_schedule>False</can_preset_schedule>
+		<can_inc_dec_setpoints>True</can_inc_dec_setpoints>
+		<can_calibrate>False</can_calibrate>
+		<current_temperature_min_c>-18</current_temperature_min_c>
+		<current_temperature_max_c>316</current_temperature_max_c>
+		<current_temperature_min_f>0</current_temperature_min_f>
+		<current_temperature_max_f>600</current_temperature_max_f>
+		<current_temperature_resolution_c>1</current_temperature_resolution_c>
+		<current_temperature_resolution_f>1</current_temperature_resolution_f>
+		<setpoint_resolution_c>1</setpoint_resolution_c>
+		<setpoint_resolution_f>5</setpoint_resolution_f>
+		<setpoint_single_resolution_c>1</setpoint_single_resolution_c>
+		<setpoint_single_resolution_f>5</setpoint_single_resolution_f>
+		<setpoint_single_min_c>74</setpoint_single_min_c>
+		<setpoint_single_max_c>260</setpoint_single_max_c>
+		<setpoint_single_min_f>165</setpoint_single_min_f>
+		<setpoint_single_max_f>500</setpoint_single_max_f>
+		<setpoint_heat_min_c>74</setpoint_heat_min_c>
+		<setpoint_heat_max_c>260</setpoint_heat_max_c>
+		<setpoint_heat_min_f>165</setpoint_heat_min_f>
+		<setpoint_heat_max_f>500</setpoint_heat_max_f>
+		<setpoint_heat_resolution_c>1</setpoint_heat_resolution_c>
+		<setpoint_heat_resolution_f>5</setpoint_heat_resolution_f>
+		<hvac_modes>Off,Cook,Smoke</hvac_modes>
+		<hvac_states>Offline,Sleeping,Idle,Igniting,Preheating,Cooking,Custom Cook,Cool Down,Shutdown</hvac_states>
+		<hold_modes>Off,30 Minutes,1 Hour,2 Hours,3 Hours,4 Hours,6 Hours,8 Hours,12 Hours,Hold Until</hold_modes>
+	</capabilities>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Cooking Started</name>
+			<description>NAME: The grill started igniting or heating</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Preheat Complete</name>
+			<description>NAME: The grill finished preheating</description>
+		</event>
+		<event>
+			<id>3</id>
+			<name>Cool Down Started</name>
+			<description>NAME: The grill started its shutdown cool-down</description>
+		</event>
+		<event>
+			<id>4</id>
+			<name>Grill Off</name>
+			<description>NAME: The grill finished cooking or cooling down</description>
+		</event>
+		<event>
+			<id>5</id>
+			<name>Probe Target Reached</name>
+			<description>NAME: The meat probe reached its target</description>
+		</event>
+		<event>
+			<id>6</id>
+			<name>Timer Done</name>
+			<description>NAME: The cook timer finished</description>
+		</event>
+		<event>
+			<id>7</id>
+			<name>Pellets Low</name>
+			<description>NAME: Pellet level fell to the Pellet Low Alert level</description>
+		</event>
+		<event>
+			<id>8</id>
+			<name>Super Smoke On</name>
+			<description>NAME: Super Smoke turned on</description>
+		</event>
+		<event>
+			<id>9</id>
+			<name>Super Smoke Off</name>
+			<description>NAME: Super Smoke turned off</description>
+		</event>
+		<event>
+			<id>10</id>
+			<name>Keep Warm On</name>
+			<description>NAME: Keep Warm turned on</description>
+		</event>
+		<event>
+			<id>11</id>
+			<name>Keep Warm Off</name>
+			<description>NAME: Keep Warm turned off</description>
+		</event>
+		<event>
+			<id>12</id>
+			<name>Grill Online</name>
+			<description>NAME: The grill is connected to the Traeger cloud</description>
+		</event>
+		<event>
+			<id>13</id>
+			<name>Grill Offline</name>
+			<description>NAME: The grill is not connected to the Traeger cloud</description>
+		</event>
+		<event>
+			<id>15</id>
+			<name>Set Temperature Reached</name>
+			<description>NAME: The grill reached its set temperature (after a start or a setpoint change)</description>
+		</event>
+		<event>
+			<id>14</id>
+			<name>Command Failed</name>
+			<description>NAME: The grill did not accept a command</description>
+		</event>
+	</events>
+	<connections>
+		<connection proxybindingid="5001">
+			<id>5001</id>
+			<facing>6</facing>
+			<connectionname>Thermostat</connectionname>
+			<type>2</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<hidden>True</hidden>
+			<classes>
+				<class>
+					<classname>THERMOSTAT</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>300</id>
+			<facing>6</facing>
+			<connectionname>Super Smoke Toggle Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>301</id>
+			<facing>6</facing>
+			<connectionname>Keep Warm Toggle Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+	</connections>
+	<composer_categories>
+		<category>Comfort</category>
+	</composer_categories>
+	<config>
+		<script file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<actions>
+			<action>
+				<name>Refresh</name>
+				<command>Refresh</command>
+			</action>
+			<action>
+				<name>Toggle Super Smoke</name>
+				<command>SmokeToggle</command>
+			</action>
+			<action>
+				<name>Toggle Keep Warm</name>
+				<command>KeepWarmToggle</command>
+			</action>
+			<action>
+				<name>Shut Down Grill</name>
+				<command>Shutdown</command>
+			</action>
+			<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+		<commands>
+			<command>
+				<name>Set Grill Temperature</name>
+				<description>Set NAME to PARAM1 F</description>
+				<params>
+					<param>
+						<name>Temperature F</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>165</minimum>
+						<maximum>500</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Mode</name>
+				<description>Set NAME mode to PARAM1</description>
+				<params>
+					<param>
+						<name>Mode</name>
+						<type>LIST</type>
+						<items>
+							<item>Cook</item>
+							<item>Smoke</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Hold</name>
+				<description>Hold NAME set temperature for PARAM1 (cook timer)</description>
+				<params>
+					<param>
+						<name>Hold</name>
+						<type>LIST</type>
+						<items>
+							<item>30 Minutes</item>
+							<item>1 Hour</item>
+							<item>2 Hours</item>
+							<item>3 Hours</item>
+							<item>4 Hours</item>
+							<item>6 Hours</item>
+							<item>8 Hours</item>
+							<item>12 Hours</item>
+							<item>Off</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Probe Target</name>
+				<description>Set NAME probe target to PARAM1 F</description>
+				<params>
+					<param>
+						<name>Temperature F</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>100</minimum>
+						<maximum>210</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Probe Preset</name>
+				<description>Set NAME probe target for PARAM1</description>
+				<params>
+					<param>
+						<name>Doneness</name>
+						<type>LIST</type>
+						<items>
+							<item>Beef/Lamb Rare</item>
+							<item>Beef/Lamb Medium Rare</item>
+							<item>Beef/Lamb Medium</item>
+							<item>Beef/Lamb Medium Well</item>
+							<item>Beef/Lamb Well Done</item>
+							<item>Pork Chops/Loin</item>
+							<item>Chicken/Turkey</item>
+							<item>Fish</item>
+							<item>Ground Meat</item>
+							<item>Ribs</item>
+							<item>Brisket</item>
+							<item>Pulled Pork</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Timer</name>
+				<description>Set NAME cook timer to PARAM1 minutes</description>
+				<params>
+					<param>
+						<name>Minutes</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>1</minimum>
+						<maximum>1440</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Super Smoke</name>
+				<description>Turn NAME Super Smoke PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+							<item>Toggle</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Keep Warm</name>
+				<description>Turn NAME Keep Warm PARAM1</description>
+				<params>
+					<param>
+						<name>State</name>
+						<type>LIST</type>
+						<items>
+							<item>On</item>
+							<item>Off</item>
+							<item>Toggle</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Shut Down</name>
+				<description>Shut down NAME (starts the cool-down)</description>
+			</command>
+			<command>
+				<name>Refresh Status</name>
+				<description>Refresh NAME now</description>
+			</command>
+		</commands>
+		<properties>
+			<property>
+				<name>Header Grill</name>
+				<type>LABEL</type>
+				<default>Grill</default>
+			</property>
+			<property>
+				<name>Grill</name>
+				<type>DYNAMIC_LIST</type>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Bridge</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Status</name>
+				<type>STRING</type>
+				<default>Looking for the Traeger Cloud Agent...</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Temperature Scale</name>
+				<type>LIST</type>
+				<items>
+					<item>Grill Setting</item>
+					<item>Fahrenheit</item>
+					<item>Celsius</item>
+				</items>
+				<default>Grill Setting</default>
+			</property>
+			<property>
+				<name>Allow Remote Start</name>
+				<type>LIST</type>
+				<items>
+					<item>No</item>
+					<item>Yes</item>
+				</items>
+				<default>No</default>
+			</property>
+			<property>
+				<name>When Timer Ends</name>
+				<type>LIST</type>
+				<items>
+					<item>Alert Only</item>
+					<item>Keep Warm</item>
+					<item>Shut Down</item>
+				</items>
+				<default>Alert Only</default>
+			</property>
+			<property>
+				<name>Header State</name>
+				<type>LABEL</type>
+				<default>Current State</default>
+			</property>
+			<property>
+				<name>Grill State</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Grill Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Set Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Probe</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Super Smoke</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Keep Warm</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Timer</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Pellet Level</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Ambient Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Live Updates</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Alerts</name>
+				<type>LABEL</type>
+				<default>Alerts</default>
+			</property>
+			<property>
+				<name>Pellet Low Alert %</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>100</maximum>
+				<default>20</default>
+			</property>
+			<property>
+				<name>Header Buttons</name>
+				<type>LABEL</type>
+				<default>Keypad Buttons</default>
+			</property>
+			<property>
+				<name>LED On Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>255,96,0</default>
+			</property>
+			<property>
+				<name>LED Off Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>0,0,0</default>
+			</property>
+			<property>
+				<name>Header Diagnostics</name>
+				<type>LABEL</type>
+				<default>Diagnostics</default>
+			</property>
+			<property>
+				<name>Last Commands Received</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Hold Params</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Error</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+	</config>
+</devicedata>

@@ -1,0 +1,25 @@
+{
+  "family": "traeger",
+  "releases": [
+    {
+      "version": "2026.12.30.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-30",
+      "stable_since": null,
+      "notes": "First public release: Smoke mode, thermostat Extras (Super Smoke, Keep Warm, probe doneness list), hold as cook timer, Celsius display, GitHub updates and Driver Hub reports.",
+      "files": {
+        "traeger_cloud_agent.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.1/traeger_cloud_agent.c4z",
+          "sha256": "c4f069f7fc490c5131e57985edfdc9d889ee85119b07ba02d53bdf3056ac06ef"
+        },
+        "traeger_grill.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.1/traeger_grill.c4z",
+          "sha256": "8bc6a7584c0f3ebc72963674d679272fec75c9de179345891e4a50b46ef1703e"
+        }
+      }
+    }
+  ]
+}
