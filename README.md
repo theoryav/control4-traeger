@@ -9,7 +9,7 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
-| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.5 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
+| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.6 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
 
 ## Features
 

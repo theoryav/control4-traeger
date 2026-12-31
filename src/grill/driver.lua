@@ -12,7 +12,7 @@
   theory_updater.lua (updates from GitHub).
 ]]
 
-DRIVER_VERSION = "2026.12.30.5"
+DRIVER_VERSION = "2026.12.30.6"
 UPDATE_REPO = "theoryav/control4-traeger"
 AGENT_C4Z = "traeger_cloud_agent.c4z"
 

@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.30.6",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Traeger Grill: My Traeger smoke is denser, doubling from the lowest setting to the Super Smoke limit. Page only.",
+      "files": {
+        "traeger_grill.c4z": {
+          "version": "2026.12.30.6",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.6/traeger_grill.c4z",
+          "sha256": "b78295eee3cb9b4136831d173a89e1be96b4113ed463a77c17513c374f1e3c07"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.5",
       "status": "beta",
       "critical": false,
