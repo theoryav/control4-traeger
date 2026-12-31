@@ -1,7 +1,7 @@
 -- Simulated controller: Traeger Cloud Agent + Traeger Grill, with a fake Traeger cloud and AWS IoT MQTT broker.
--- Run: lua5.1 test_harness.lua agent grill
+-- Run: lua5.1 test_harness.lua agent grill mytraeger
 local cjson = require("cjson")
-local AGENT_DIR, GRILL_DIR = arg[1], arg[2]
+local AGENT_DIR, GRILL_DIR, PAGE_DIR = arg[1], arg[2], arg[3] or "mytraeger"
 
 local clock = 0
 local timers = {}
@@ -209,7 +209,7 @@ local function newEnv(name, dir, devId)
     end
   end
   env.print = function(...) end
-  function C4:GetDriverFileName() return name == "agent" and "traeger_cloud_agent.c4z" or "traeger_grill.c4z" end
+  function C4:GetDriverFileName() return ({ agent = "traeger_cloud_agent.c4z", grill = "traeger_grill.c4z", mytraeger = "my_traeger.c4z" })[name] end
   function C4:GetProxyDevicesByName() return {} end
   -- add-ons in the .c4z root load into this driver's environment, like on a controller
   env.require = function(mod)
@@ -227,12 +227,18 @@ end
 
 local agent = newEnv("agent", AGENT_DIR, 100)
 local grill = newEnv("grill", GRILL_DIR, 200)
-local devs = { [100] = agent, [200] = grill }
+local page = newEnv("mytraeger", PAGE_DIR, 300)
+local devs = { [100] = agent, [200] = grill, [300] = page }
 local function route(dev, cmd, p) local e = devs[dev]; if e then e.ExecuteCommand(cmd, p) end end
-local function agentFind(n) if n == "traeger_grill.c4z" then return { ["200"] = "Grill" } end return {} end
-agent._route, grill._route = route, route
+local function agentFind(n)
+  if n == "traeger_grill.c4z" then return { ["200"] = "Grill" } end
+  if n == "my_traeger.c4z" then return { ["300"] = "My Traeger" } end
+  return {}
+end
+agent._route, grill._route, page._route = route, route, route
 agent._find = agentFind
 grill._find = function(n) if n == "traeger_cloud_agent.c4z" then return { ["100"] = "Agent" } end return {} end
+page._find = grill._find
 
 local function loadDefaults(env, dir)
   local x = io.open(dir .. "/driver.xml"):read("*a")
@@ -241,7 +247,7 @@ local function loadDefaults(env, dir)
     env.Properties[n] = p:match("<default>(.-)</default>") or ""
   end
 end
-loadDefaults(agent, AGENT_DIR); loadDefaults(grill, GRILL_DIR)
+loadDefaults(agent, AGENT_DIR); loadDefaults(grill, GRILL_DIR); loadDefaults(page, PAGE_DIR)
 
 local function pump()
   for _ = 1, 500 do
@@ -280,8 +286,8 @@ local function push(changes)
 end
 
 -- ---------------- scenario
-agent.OnDriverInit(); grill.OnDriverInit()
-agent.OnDriverLateInit(); grill.OnDriverLateInit()
+agent.OnDriverInit(); grill.OnDriverInit(); page.OnDriverInit()
+agent.OnDriverLateInit(); grill.OnDriverLateInit(); page.OnDriverLateInit()
 advance(4000)
 check(agent.Properties["Account Status"]:find("Not signed in") ~= nil, "agent starts signed out")
 check(grill.Properties["Status"]:find("Sign in") ~= nil, "grill asks for sign-in: " .. grill.Properties["Status"])
@@ -308,7 +314,7 @@ check(agent._persist.Api == "Current" and not (agent._persist.Password), "endpoi
 advance(1000)
 check(grill._persist.Grill == "GRILL1", "only grill auto-selected")
 check(grill._lists["Grill"] == "Backyard Ironwood", "selector list: " .. tostring(grill._lists["Grill"]))
-check(agent.Properties["Linked Grills"] == "Backyard Ironwood (device 200)", "agent shows link")
+check(agent.Properties["Linked Grills"]:find("Backyard Ironwood (device 200)", 1, true) and agent.Properties["Linked Grills"]:find("(device 300)", 1, true), "agent shows both links: " .. agent.Properties["Linked Grills"])
 check(grill.Properties["Status"] == "Connected", "grill connected: " .. grill.Properties["Status"])
 check(last(grill, "CONNECTION").CONNECTED == "true", "proxy connection true")
 check(grill.Properties["Grill State"] == "Idle" and last(grill, "HVAC_STATE_CHANGED").STATE == "Idle", "idle state")
@@ -523,74 +529,78 @@ check(#cloud.commands == n0 and last(grill, "HOLD_MODE_CHANGED").MODE == "Off", 
 push({ system_status = 6, keepwarm = 0 })
 advance(21000)
 
--- My Traeger page (proxy 5002)
-check(last(grill, "URL_CHANGED", 5002) and last(grill, "URL_CHANGED", 5002).url == "controller://driver/traeger_grill/index.html", "page tile URL sent to proxy 5002")
-local function pageState() advance(400); return cjson.decode(grill._vars["PANEL_STATE"]) end
+-- My Traeger driver (page tile on proxy 5001), same grill as the thermostat driver
+check(last(page, "URL_CHANGED", 5001) and last(page, "URL_CHANGED", 5001).url == "controller://driver/my_traeger/index.html", "page tile URL sent to proxy 5001")
+check(page.Properties["Grill"] == "Backyard Ironwood" and page.Properties["Status"] == "Connected", "My Traeger links to the grill: " .. tostring(page.Properties["Status"]))
+local thermo = 0; for _, x in ipairs(page._proxy) do if x.b == 5001 and x.c ~= "URL_CHANGED" then thermo = thermo + 1 end end
+check(thermo == 0, "no thermostat notifications to the page tile")
+page.Properties["Allow Remote Start"] = "Yes"; page.OnPropertyChanged("Allow Remote Start")
+local function pageState() advance(400); return cjson.decode(page._vars["PANEL_STATE"]) end
 local ps = pageState()
 check(ps.tg == 1 and ps.cooking == true and ps.unit == "F" and ps.online == true, "page state: cooking, F, online")
 check(ps.name == "Backyard Ironwood" and type(ps.pellet) == "number" and ps.remoteStart == true, "page state: name, pellets, remote start")
 check(#ps.presets == 12 and #ps.holds == 8 and ps.setMaxSmoke == 225 and ps.setMaxCook == 500, "page state: presets, holds, limits")
 local seq0 = ps.seq
-grill.ExecuteCommand("PANEL", { ACTION = "GET_STATE" }); advance(100)
+page.ExecuteCommand("PANEL", { ACTION = "GET_STATE" }); advance(100)
 check(pageState().seq == seq0 + 1, "GET_STATE re-sends the state")
 -- the page's JSON may arrive as one string parameter
-grill.ExecuteCommand("PANEL", { PARAMS = '{"action":"SET_TEMP","value":275}' }); advance(2000)
+page.ExecuteCommand("PANEL", { PARAMS = '{"action":"SET_TEMP","value":275}' }); advance(2000)
 check(lastCmd() == "11,275", "page set temperature: " .. tostring(lastCmd()))
 check(pageState().set == 275, "page shows the new set temperature")
-grill.UIRequest("PANEL", { ACTION = "MODE", VALUE = "Smoke" }); advance(500)
+page.UIRequest("PANEL", { ACTION = "MODE", VALUE = "Smoke" }); advance(500)
 check(has(cloud.commands, "20") and lastCmd() == "20" and cloud.commands[#cloud.commands - 1] == "11,225", "page Smoke: 225 F then Super Smoke on")
 check(pageState().mode == "Smoke" and pageState().smoke == true, "page shows Smoke")
-check(last(grill, "HVAC_MODE_CHANGED").MODE == "Smoke", "thermostat follows the page")
 push({ smoke = 1, set = 225 })
-grill.ExecuteCommand("PANEL", { ACTION = "MODE", VALUE = "Cook" }); advance(500)
+check(last(grill, "HVAC_MODE_CHANGED").MODE == "Smoke", "thermostat driver on the same grill follows")
+page.ExecuteCommand("PANEL", { ACTION = "MODE", VALUE = "Cook" }); advance(500)
 check(lastCmd() == "21", "page Cook: Super Smoke off")
 push({ smoke = 0 })
-grill.ExecuteCommand("PANEL", { ACTION = "KEEP_WARM", VALUE = "1" }); advance(500)
+page.ExecuteCommand("PANEL", { ACTION = "KEEP_WARM", VALUE = "1" }); advance(500)
 check(lastCmd() == "18" and pageState().warm == true, "page Keep Warm on")
 push({ keepwarm = 1 })
-grill.ExecuteCommand("PANEL", { ACTION = "KEEP_WARM", VALUE = "0" }); advance(500)
+page.ExecuteCommand("PANEL", { ACTION = "KEEP_WARM", VALUE = "0" }); advance(500)
 check(lastCmd() == "19", "page Keep Warm off")
 push({ keepwarm = 0, probe_con = 1, probe = 150, probe_set = 0 })
 check(pageState().probeOn == true and pageState().probe == 150 and pageState().probeTarget == cjson.null, "page shows the probe")
-grill.ExecuteCommand("PANEL", { ACTION = "PROBE_PRESET", VALUE = "brisket" }); advance(500)
+page.ExecuteCommand("PANEL", { ACTION = "PROBE_PRESET", VALUE = "brisket" }); advance(500)
 check(lastCmd() == "14,203", "page doneness preset")
 push({ probe_set = 203 })
 check(pageState().preset == "brisket" and pageState().probeTarget == 203, "page shows the preset as chosen")
-grill.ExecuteCommand("PANEL", { ACTION = "PROBE_TARGET", VALUE = "160" }); advance(500)
+page.ExecuteCommand("PANEL", { ACTION = "PROBE_TARGET", VALUE = "160" }); advance(500)
 check(lastCmd() == "14,160", "page probe target")
 push({ probe_set = 160 })
 check(pageState().preset == "beefWell", "matching preset shown for 160 F")
-grill.ExecuteCommand("PANEL", { ACTION = "TIMER", VALUE = "1 Hour" }); advance(500)
-check(lastCmd() == "12,3600" and last(grill, "HOLD_MODE_CHANGED").MODE == "1 Hour", "page timer = 1 hour hold")
+page.ExecuteCommand("PANEL", { ACTION = "TIMER", VALUE = "1 Hour" }); advance(500)
+check(lastCmd() == "12,3600", "page timer = 1 hour")
 push({ cook_timer_start = os.time(), cook_timer_end = os.time() + 3600 })
 local tl = pageState().timerLeft
 check(tl > 3500 and tl <= 3600 and pageState().hold == "1 Hour", "page shows the timer: " .. tl)
-grill.ExecuteCommand("PANEL", { ACTION = "TIMER", VALUE = "Off" }); advance(500)
+page.ExecuteCommand("PANEL", { ACTION = "TIMER", VALUE = "Off" }); advance(500)
 check(lastCmd() == "12,0", "page cancels the timer")
 push({ cook_timer_start = 0, cook_timer_end = 0, probe_con = 0, probe_set = 0 })
-grill.ExecuteCommand("PANEL", { ACTION = "LOG", TEXT = "page loaded: test" }); advance(100)
-check(grill.GrillReport():find("page loaded: test", 1, true) ~= nil, "page log in the grill report")
-local nP = #grill._proxy
-grill.ReceivedFromProxy(5002, "SELECT", {}); advance(100)
-check(#grill._proxy == nP and not grill.Properties["Last Commands Received"]:find("5002", 1, true), "page tile commands leave the thermostat alone")
-grill.ExecuteCommand("PANEL", { ACTION = "MODE", VALUE = "Off" }); advance(500)
-check(lastCmd() == "17" and last(grill, "HVAC_MODE_CHANGED").MODE == "Off", "page shut down")
+page.ExecuteCommand("PANEL", { ACTION = "LOG", TEXT = "page loaded: test" }); advance(100)
+check(page.GrillReport():find("page loaded: test", 1, true) ~= nil, "page log in the grill report")
+local nP = #page._proxy
+page.ReceivedFromProxy(5001, "SELECT", {}); advance(100)
+check(#page._proxy == nP, "page tile SELECT ignored")
+page.ExecuteCommand("PANEL", { ACTION = "MODE", VALUE = "Off" }); advance(500)
+check(lastCmd() == "17", "page shut down")
 check(pageState().mode == "Off", "page shows Off")
 push({ system_status = 8 })
 push({ system_status = 3 })
 check(pageState().cooking == false, "page not cooking after shutdown")
 local n1 = #cloud.commands
-grill.ExecuteCommand("PANEL", { ACTION = "SET_TEMP", VALUE = "300" }); advance(2000)
+page.ExecuteCommand("PANEL", { ACTION = "SET_TEMP", VALUE = "300" }); advance(2000)
 check(#cloud.commands == n1 and pageState().set == 300, "set temperature while off is kept for the next start")
-grill.ExecuteCommand("PANEL", { ACTION = "MODE", VALUE = "Cook" }); advance(500)
+page.ExecuteCommand("PANEL", { ACTION = "MODE", VALUE = "Cook" }); advance(500)
 check(lastCmd() == "11,300", "page start sends the chosen temperature")
 cloud.rejectCommands = true
-grill.ExecuteCommand("PANEL", { ACTION = "KEEP_WARM", VALUE = "1" }); advance(1500)
+page.ExecuteCommand("PANEL", { ACTION = "KEEP_WARM", VALUE = "1" }); advance(1500)
 cloud.rejectCommands = false
 check(pageState().error ~= "", "page gets the error: " .. tostring(pageState().error))
 push({ system_status = 6, set = 300, keepwarm = 0, smoke = 0 })
 advance(21000)
-check(grill._persist["ComfortShown"] == nil, "no Comfort change without a room (harness)")
+check(page._persist["ComfortShown"] == nil, "no Comfort change without a room (harness)")
 
 -- MQTT keep-alive pings
 local p0 = ws.pings or 0

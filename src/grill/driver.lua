@@ -12,7 +12,7 @@
   theory_updater.lua (updates from GitHub).
 ]]
 
-DRIVER_VERSION = "2026.12.30.6"
+DRIVER_VERSION = "2026.12.30.7"
 UPDATE_REPO = "theoryav/control4-traeger"
 AGENT_C4Z = "traeger_cloud_agent.c4z"
 
@@ -20,8 +20,6 @@ require("hub_reporter")
 require("theory_updater")
 
 local PROXY = 5001
-PAGE_PROXY = 5002            -- My Traeger page tile (same grill)
-PAGE_URL = "controller://driver/traeger_grill/index.html"
 local BTN_SMOKE, BTN_WARM = 300, 301
 local BUTTONS = { BTN_SMOKE, BTN_WARM }
 local SETPOINT_DELAY = 1500    -- ms; arrow presses are gathered into one command
@@ -96,7 +94,6 @@ function SetProp(n, v)
   if shown[n] == v then return end
   shown[n] = v
   C4:UpdateProperty(n, v)
-  if PublishSoon then PublishSoon() end
 end
 
 local vars = {}
@@ -110,7 +107,6 @@ end
 function SetError(msg)
   SetProp("Last Error", os.date("%Y-%m-%d %H:%M:%S") .. "  " .. tostring(msg))
   if HubReporter then HubReporter.Log("error", tostring(msg)) end
-  S.pageError = { text = tostring(msg), at = os.time() }
   if DEBUG_ON then print("[Traeger Grill] ERROR: " .. tostring(msg)) end
 end
 
@@ -128,7 +124,6 @@ end
 
 local function Notify(cmd, params)
   C4:SendToProxy(PROXY, cmd, params or {}, "NOTIFY")
-  if PublishSoon then PublishSoon() end
 end
 
 local function Fire(e) C4:FireEvent(e) end
@@ -703,215 +698,6 @@ end
 local function IsButton(id) return id == BTN_SMOKE or id == BTN_WARM end
 
 ---------------------------------------------------------------------------
--- My Traeger page (second tile, proxy 5002): a full web page in the
--- Navigator. The page sends C4.sendCommand("PANEL", '{"action":..}') and
--- reads its state from the PANEL_STATE variable (and DataToUI).
----------------------------------------------------------------------------
-local function JsonStr(s)
-  s = tostring(s or "")
-  s = s:gsub('[%c"\\]', function(c)
-    if c == '"' then return '\\"' elseif c == "\\" then return "\\\\" end
-    return string.format("\\u%04x", c:byte())
-  end)
-  return '"' .. s .. '"'
-end
-local function JsonNum(n) return n and tostring(math.floor(n + 0.5)) or "null" end
-local function JsonBool(b) return b and "true" or "false" end
-
--- display units -> F
-local function InF(v)
-  v = tonumber(v)
-  if not v then return nil end
-  if InC() then return v * 9 / 5 + 32 end
-  return v
-end
-
-function GrillName()
-  local n = Prop("Grill")
-  if n == "" or n:sub(1, 1) == "(" then return "Traeger grill" end
-  return n
-end
-
-function PageJson()
-  local st = S.st
-  local connected = Online() and true or false
-  local cooking = connected and IsCooking()
-  local probeOn = connected and st.probe_con == "1"
-  local pellet = tonumber(st.pellet)
-  local pelletKnown = pellet and (st.pellet_sensor == "1" or pellet > 0)
-  local finish = tonumber(st.timer_end) or 0
-  local left = (finish > 0 and st.timer_done ~= "1") and math.max(0, finish - os.time()) or 0
-  local presets = {}
-  for _, pr in ipairs(PROBE_PRESETS) do
-    presets[#presets + 1] = '{"id":' .. JsonStr(pr.id) .. ',"name":' .. JsonStr(pr.name) .. ',"t":' .. JsonNum(Out(pr.f)) .. '}'
-  end
-  local holds = {}
-  for _, h in ipairs(HOLDS) do holds[#holds + 1] = JsonStr(h[1]) end
-  local cur = CurrentProbePreset()
-  local err = S.pageError and (os.time() - S.pageError.at < 60) and S.pageError.text or ""
-  local status = Prop("Status")
-  local body = table.concat({
-    '"tg":1',
-    '"name":' .. JsonStr(GrillName()),
-    '"chosen":' .. JsonBool(S.grill ~= ""),
-    '"agent":' .. JsonBool(S.agent ~= nil),
-    '"have":' .. JsonBool(st.have == true),
-    '"online":' .. JsonBool(connected),
-    '"status":' .. JsonStr(status),
-    '"state":' .. JsonStr(S.hvacState),
-    '"cooking":' .. JsonBool(cooking),
-    '"mode":' .. JsonStr(S.mode),
-    '"unit":' .. JsonStr(InC() and "C" or "F"),
-    '"temp":' .. ((connected and ToF(st.grill)) and JsonNum(Out(ToF(st.grill))) or "null"),
-    '"set":' .. JsonNum(Out(S.setpoint)),
-    '"setMin":' .. JsonNum(Out(MIN_F)),
-    '"setMaxCook":' .. JsonNum(Out(MaxFor("Cook"))),
-    '"setMaxSmoke":' .. JsonNum(Out(MaxFor("Smoke"))),
-    '"step":' .. (InC() and "1" or "5"),
-    '"smoke":' .. JsonBool(Eff("smoke") == "1"),
-    '"warm":' .. JsonBool(Eff("keepwarm") == "1"),
-    '"probeOn":' .. JsonBool(probeOn),
-    '"probe":' .. ((probeOn and ToF(st.probe)) and JsonNum(Out(ToF(st.probe))) or "null"),
-    '"probeTarget":' .. (((ToF(st.probe_set) or 0) > 0) and JsonNum(Out(ToF(st.probe_set))) or "null"),
-    '"probeMin":' .. JsonNum(Out(100)), '"probeMax":' .. JsonNum(Out(210)),
-    '"presets":[' .. table.concat(presets, ",") .. ']',
-    '"preset":' .. JsonStr(cur and cur.id or ""),
-    '"timerLeft":' .. left,
-    '"timerDone":' .. JsonBool(finish > 0 and (st.timer_done == "1" or left == 0)),
-    '"holds":[' .. table.concat(holds, ",") .. ']',
-    '"hold":' .. JsonStr(S.holdMode),
-    '"pellet":' .. (pelletKnown and tostring(pellet) or "null"),
-    '"remoteStart":' .. JsonBool(Prop("Allow Remote Start") == "Yes"),
-    '"error":' .. JsonStr(err),
-  }, ",")
-  return body
-end
-
--- send the state to the page; unchanged state is not sent again (unless forced)
-function PublishPage(force)
-  if S.pageTimer then S.pageTimer:Cancel(); S.pageTimer = nil end
-  local body = PageJson()
-  if body == S.pageBody and not force then return end
-  S.pageBody = body
-  S.pageSeq = (S.pageSeq or 0) + 1
-  local json = "{" .. body .. ',"seq":' .. S.pageSeq .. ',"time":' .. os.time() .. "}"
-  S.pageJson = json
-  pcall(C4.SetVariable, C4, "PANEL_STATE", json)
-  pcall(C4.SendDataToUI, C4, "PANEL_STATE", { json = json })
-  local x = json:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
-  pcall(C4.SendDataToUI, C4, "<panel_state>" .. x .. "</panel_state>")
-end
-
--- gather a burst of changes into one page update
-function PublishSoon()
-  if S.pageTimer or not S.pageReady then return end
-  S.pageTimer = C4:SetTimer(300, function() S.pageTimer = nil; PublishPage() end)
-end
-
-local function PGet(t, k) return t[k] or t[k:lower()] or t[k:upper()] end
-
-function PageCommand(tParams)
-  local action = PGet(tParams, "ACTION")
-  if not action then
-    for _, v in pairs(tParams) do
-      if type(v) == "string" and v:find('"action"') then
-        local ok, t = pcall(C4.JsonDecode, C4, v)
-        if ok and type(t) == "table" then tParams = t; action = PGet(t, "ACTION") end
-      end
-    end
-  end
-  action = tostring(action or ""):upper()
-  local value = PGet(tParams, "VALUE")
-  S.pageSeen = os.date("%Y-%m-%d %H:%M:%S") .. " " .. action
-  if action == "LOG" then
-    local text = tostring(PGet(tParams, "TEXT") or "")
-    S.pageLog = S.pageLog or {}
-    table.insert(S.pageLog, os.date("%H:%M:%S") .. " " .. text)
-    while #S.pageLog > 20 do table.remove(S.pageLog, 1) end
-    pcall(HubReporter.Log, "info", "Page: " .. text)
-    Dbg("Page:", text)
-    return
-  end
-  if action == "GET_STATE" or action == "" then PublishPage(true); return end
-  LogCommand("Page " .. action .. (value ~= nil and (" " .. tostring(value)) or ""), {})
-  pcall(HubReporter.Log, "info", "Page command " .. action)
-  if action == "SET_TEMP" then
-    local f = InF(value)
-    if not f then return end
-    if IsCooking() then SetSetpoint(f)
-    else
-      -- not cooking: remembered for the next start
-      S.setpoint = Clamp(f, S.mode ~= "Off" and S.mode or "Cook")
-      C4:PersistSetValue("Setpoint", tostring(S.setpoint))
-      SendSetpoint()
-    end
-  elseif action == "MODE" then
-    local m = tostring(value or "")
-    if m == "Cook" or m == "Smoke" then SetMode(m)
-    elseif m == "Off" then Shutdown() end
-  elseif action == "KEEP_WARM" then
-    Feature("KEEPWARM", tostring(value) == "1")
-  elseif action == "PROBE_PRESET" then
-    SetProbePreset(value)
-  elseif action == "PROBE_TARGET" then
-    local f = InF(value)
-    if f then S.probePreset = nil; SetProbeTarget(f) end
-  elseif action == "TIMER" then
-    SetHold(tostring(value or "Off"), {})
-  elseif action == "REFRESH" then
-    Send("REFRESH")
-  else
-    SetError("Unknown page command " .. action)
-  end
-  PublishPage()
-end
-
--- show the My Traeger tile under Comfort in the driver's room, once per
--- device. A later choice in Composer (for example hiding it) is left alone.
-ShowPage = { status = "Not run" }
-
-function ShowPage.proxyId()
-  local id
-  pcall(function()
-    local t = C4:GetBoundConsumerDevices(0, PAGE_PROXY)
-    if type(t) == "table" then for k in pairs(t) do id = tonumber(k) break end end
-  end)
-  return id
-end
-
-function ShowPage.run()
-  local tile = ShowPage.proxyId()
-  local room
-  pcall(function() room = tonumber(C4:RoomGetId()) end)
-  if not tile then ShowPage.status = "Page tile not found"; return false end
-  if not room or room == 0 then ShowPage.status = "Room not found"; return false end
-  pcall(function()
-    C4:SendToDevice(room, "SET_DEVICE_HIDDEN_STATE", { PROXY_GROUP = "OrderedComfortList", DEVICE_ID = tile, IS_HIDDEN = false })
-  end)
-  ShowPage.status = "Sent to room " .. room .. " for tile " .. tile
-  C4:SetTimer(2000, function()
-    local listed
-    pcall(function() listed = tostring(C4:SendUIRequest(room, "GET_COMFORT_DEVICES", {})) end)
-    if listed and listed ~= "" and listed ~= "nil" then
-      local found = listed:find("<id>" .. tile .. "</id>", 1, true) ~= nil
-      ShowPage.status = ShowPage.status .. (found and ", listed under Comfort" or ", not listed under Comfort")
-    else
-      ShowPage.status = ShowPage.status .. ", Comfort list not readable"
-    end
-    pcall(HubReporter.Log, "info", "My Traeger tile: " .. ShowPage.status)
-  end)
-  return true
-end
-
-function ShowPage.firstInit()
-  if (C4:PersistGetValue("ComfortShown")) == "1" then
-    ShowPage.status = "Shown once already (left as set in Composer)"
-    return
-  end
-  if ShowPage.run() then C4:PersistSetValue("ComfortShown", "1") end
-end
-
----------------------------------------------------------------------------
 -- agent link
 ---------------------------------------------------------------------------
 function FindAgent()
@@ -1024,7 +810,6 @@ end
 local lastPress = {}
 function ReceivedFromProxy(idBinding, strCommand, tParams)
   tParams = tParams or {}
-  if idBinding == PAGE_PROXY then Dbg("Page tile", strCommand); return end
   LogCommand(idBinding .. ":" .. strCommand, tParams)
   if idBinding == PROXY then
     local fn = PROXY_CMDS[strCommand]
@@ -1089,10 +874,6 @@ function ExecuteCommand(strCommand, tParams)
     S.override, S.expect, S.holdExpect = {}, nil, nil
     if S.lastP then ApplyStatus(S.lastP) end
     return
-  elseif strCommand == "PANEL" or strCommand == "GET_STATE" then
-    if strCommand == "GET_STATE" then tParams.ACTION = "GET_STATE" end
-    PageCommand(tParams)
-    return
   end
   LogCommand(strCommand, tParams)
   if strCommand == "LUA_ACTION" then
@@ -1105,11 +886,6 @@ function ExecuteCommand(strCommand, tParams)
   end
   local fn = USER_CMDS[strCommand]
   if fn then fn(tParams) end
-end
-
-function UIRequest(strCommand, tParams)
-  ExecuteCommand(strCommand, tParams or {})
-  return ""
 end
 
 function OnPropertyChanged(strProperty)
@@ -1139,7 +915,6 @@ function OnDriverInit()
     { "PROBE_CONNECTED", "0", "BOOL" }, { "PROBE_TEMP_F", "0", "NUMBER" }, { "PROBE_TARGET_F", "0", "NUMBER" },
     { "AMBIENT_TEMP_F", "0", "NUMBER" }, { "PELLET_LEVEL", "0", "NUMBER" },
     { "GRILL_MODE", "Off", "STRING" }, { "SUPER_SMOKE", "0", "BOOL" }, { "KEEP_WARM", "0", "BOOL" }, { "TIMER_REMAINING_MIN", "0", "NUMBER" },
-    { "PANEL_STATE", "{}", "STRING" },
   }
   for _, v in ipairs(vlist) do C4:AddVariable(v[1], v[2], v[3], true, false) end
 end
@@ -1159,9 +934,6 @@ function OnDriverLateInit()
   SendAll()
   C4:SetTimer(3000, function() Hello() end)
   C4:SetTimer(10000, function() SendAll() end)
-  S.pageReady = true
-  C4:SetTimer(3500, function() C4:SendToProxy(PAGE_PROXY, "URL_CHANGED", { url = PAGE_URL }); PublishPage(true) end)
-  C4:SetTimer(5000, function() ShowPage.firstInit() end)
   -- re-announce every 5 minutes (covers agent restarts)
   C4:SetTimer(300000, function() Hello() end, true)
 end
@@ -1189,8 +961,6 @@ function GrillReport()
     "Last Error: " .. Prop("Last Error"),
     "Last Hold Params: " .. Prop("Last Hold Params"),
     "Last Commands Received: " .. Prop("Last Commands Received"),
-    "My Traeger tile: " .. ShowPage.status .. "   Last page command: " .. tostring(S.pageSeen or "none"),
-    "Page log: " .. ((S.pageLog and #S.pageLog > 0) and table.concat(S.pageLog, " | ") or "none"),
     "Raw status from agent: " .. (#raw > 0 and table.concat(raw, ", ") or "none yet"),
   }
   return table.concat(lines, "\n")
@@ -1204,9 +974,6 @@ function HubSetup()
       { id = "grill_report", label = "Grill Report", readonly = true,
         description = "Mode, temperatures, probe, timer and hold, Super Smoke, Keep Warm, pellets, recent proxy commands and the raw status",
         run = function() return GrillReport() end },
-      { id = "page_state", label = "My Traeger Page State", readonly = true,
-        description = "The state the My Traeger page is showing (JSON) and its recent log",
-        run = function() return "State: " .. tostring(S.pageJson or "not sent yet") .. "\nPage log: " .. ((S.pageLog and #S.pageLog > 0) and table.concat(S.pageLog, " | ") or "none") end },
     },
     state = function()
       return { mode = S.mode, state = S.hvacState, setpoint_f = S.setpoint, temperature_f = S.tempF,

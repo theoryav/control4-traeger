@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>My Traeger</title>
+<style>body{font-family:Arial,sans-serif;font-size:13px;max-width:820px;margin:16px}h1{font-size:20px}h2{font-size:15px;margin-top:20px;border-bottom:1px solid #ccc}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}table{border-collapse:collapse}</style>
+</head><body>
+<h1>My Traeger</h1>
+<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.1</p>
+<p>One Traeger WiFire grill as a full page in the Control4 app and on touchscreens. Needs the <b>Traeger Cloud Agent</b>, which it finds automatically. Unofficial Traeger cloud API.</p>
+<p>This is an alternative to the <b>Traeger Grill</b> thermostat driver. Most systems use one or the other; both can run on the same grill.</p>
+
+<h2>The page</h2>
+<p>The driver has one tile, <b>My Traeger</b>, that opens the grill page. It talks to this driver directly.</p>
+<ul>
+<li><b>Layout</b>: a Grill card (state, set temperature, grill temperature in a ring), Timer and Probe cards side by side, Super Smoke, Keep Warm and Shut Down buttons, and a Pellets bar (grills with a pellet sensor). Tap the Grill, Timer or Probe card to change its settings.</li>
+<li><b>Background</b>: dark brown when the grill is off. While cooking, a subtle animation follows the grill temperature: smoke rising from the bottom, covering 40% of the page at the lowest setting and the full page at the Super Smoke limit (225 F); above that, flames climb from 40% of the page to the full height at the grill's top temperature and get brighter as they go. The cards get more solid as it brightens. It pauses when the page is hidden and stays still when the device asks for reduced motion.</li>
+<li><b>Controls</b> appear only when the grill can use them: set temperature, Cook or Smoke (Super Smoke, up to 225 F) and Keep Warm while cooking; probe target with the doneness presets while the probe is plugged in; cook timer (30 minutes to 12 hours, or cancel) while cooking; Shut Down while cooking (tap twice). Start appears only when <b>Allow Remote Start</b> is Yes; otherwise the page says to start the grill at the grill.</li>
+<li>The page and programming use the same commands, so they always agree. If the Traeger Grill thermostat driver is also installed, it shows the same grill.</li>
+<li>When the driver is first added, the tile is made visible under Comfort in the driver's room. After that, Composer's Navigator visibility settings are left alone.</li>
+<li>Rename the tile in Composer like any other device.</li>
+</ul>
+
+<p>The page uses the Oswald font (SIL Open Font License 1.1, Copyright 2016 The Oswald Project Authors), included as www/fonts with its licence.</p>
+
+<h2>Remote start</h2>
+<p><b>Allow Remote Start</b> is No by default: the grill has to be started at the grill. With Yes, Start on the page (or Set Mode Cook / Set Grill Temperature) on an idle grill sends the set-temperature command. Whether the grill ignites from that depends on the model and firmware, and has not been verified. Only enable it if lighting the grill unattended is safe where it stands.</p>
+
+<h2>Properties</h2>
+<table>
+<tr><th colspan="2">Grill</th></tr>
+<tr><td>Grill</td><td>Grill on the Traeger account.</td></tr>
+<tr><td>Bridge / Status</td><td>Agent link and connection state.</td></tr>
+<tr><td>Temperature Scale</td><td>Grill Setting, Fahrenheit or Celsius, for the page and properties.</td></tr>
+<tr><td>Allow Remote Start</td><td>See above.</td></tr>
+<tr><td>When Timer Ends</td><td>Alert Only, Keep Warm or Shut Down (only while cooking).</td></tr>
+<tr><th colspan="2">Current State (read-only)</th></tr>
+<tr><td>Grill State, Grill Temperature, Set Temperature, Probe, Super Smoke, Keep Warm, Timer, Pellet Level, Ambient Temperature, Live Updates</td><td></td></tr>
+<tr><th colspan="2">Alerts</th></tr>
+<tr><td>Pellet Low Alert %</td><td>Fires Pellets Low when the pellet level falls to this value (0 = off). Needs a pellet sensor.</td></tr>
+<tr><th colspan="2">Keypad Buttons</th></tr>
+<tr><td>LED On / Off Color</td><td>Colors for the button connections.</td></tr>
+<tr><th colspan="2">Diagnostics</th></tr>
+<tr><td>Last Commands Received, Last Error, Debug Mode</td><td></td></tr>
+<tr><th colspan="2">Updates</th></tr>
+<tr><td>Current Version, Server Version, Available Versions, Automatic Updates, Stable Days, Update Status</td><td>See Updates below.</td></tr>
+</table>
+
+<h2>Connections</h2>
+<table>
+<tr><td>5001</td><td>My Traeger page (UI button proxy)</td></tr>
+<tr><td>300</td><td>Super Smoke Toggle Button (BUTTON_LINK)</td></tr>
+<tr><td>301</td><td>Keep Warm Toggle Button (BUTTON_LINK)</td></tr>
+</table>
+<p>Keypad button LED behavior must be "Follow Connection".</p>
+
+<h2>Programming</h2>
+<p><b>Commands</b>: Set Mode (Cook/Smoke/Off), Set Hold (cook timer), Set Grill Temperature (F), Set Probe Target, Set Probe Preset (doneness), Set Timer (minutes), Super Smoke (On/Off/Toggle), Keep Warm (On/Off/Toggle), Shut Down, Refresh Status.</p>
+<p><b>Events</b>: Cooking Started, Preheat Complete, Set Temperature Reached (within 5 F, once per start or setpoint change), Cool Down Started, Grill Off, Probe Target Reached (grill alarm, or probe at its target), Timer Done, Pellets Low, Super Smoke On/Off, Keep Warm On/Off, Grill Online, Grill Offline, Command Failed.</p>
+<p><b>Variables</b> (temperatures always in F): GRILL_STATE, GRILL_MODE, IS_COOKING, IS_ONLINE, GRILL_TEMP_F, TARGET_TEMP_F, PROBE_CONNECTED, PROBE_TEMP_F, PROBE_TARGET_F, AMBIENT_TEMP_F, PELLET_LEVEL, SUPER_SMOKE, KEEP_WARM, TIMER_REMAINING_MIN. PANEL_STATE holds the page state (JSON) and is not meant for programming.</p>
+
+<h2>Notes</h2>
+<ul>
+<li>Super Smoke only works on grills that support it and only in the grill's smoke temperature range; the grill ignores it otherwise.</li>
+<li>Programming temperatures (commands and variables) are in F whatever the display scale.</li>
+<li>Status comes only from the live connection. When it is down, Live Updates says so and values may be stale.</li>
+</ul>
+
+<h2>Updates</h2>
+<p>The driver checks <a href="https://github.com/theoryav/control4-traeger">github.com/theoryav/control4-traeger</a> for new releases. <b>Current Version</b> is the installed version, <b>Server Version</b> the newest stable one. <b>Available Versions</b> lists every newer version (beta included); pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. Every download is checked against its SHA-256 before it is installed. Versions are dates: YYYY.MM.DD.N.</p>
+<h2>Driver Hub</h2>
+<p>If the Driver Hub agent is installed, this driver reports its log, state and read-only reports to it, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never reported, and grill ids are shortened. Hub actions: Grill Report (includes the page tile status and page log), My Traeger Page State.</p>
+
+<h2>Version history</h2>
+<p>2026.12.30.1 (Dec 2026): first release (the page from the withdrawn Traeger Grill 2026.12.30.2 to .6 builds, as its own driver).</p>
+</body></html>

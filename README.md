@@ -1,6 +1,6 @@
 # Control4 drivers for Traeger WiFire grills
 
-These drivers connect Traeger WiFire pellet grills to a Control4 system through the Traeger cloud. They work on the same account as the Traeger app. A grill shows up as a thermostat, plus a **My Traeger** page tile with the whole grill on one screen. You can see grill, probe and pellet status, change the set temperature, run Super Smoke and Keep Warm, and use grill events in programming, for example an announcement when the probe reaches its target.
+These drivers connect Traeger WiFire pellet grills to a Control4 system through the Traeger cloud. They work on the same account as the Traeger app. Each grill shows up either as a thermostat (**Traeger Grill**) or as a full grill page (**My Traeger**). Choose one per grill. You can see grill, probe and pellet status, change the set temperature, run Super Smoke and Keep Warm, and use grill events in programming, for example an announcement when the probe reaches its target.
 
 > These drivers are unofficial. They are not made, endorsed or supported by Traeger or by Snap One / Control4. Traeger and WiFire are trademarks of their owners. Traeger does not publish an API, and these drivers can stop working if Traeger changes its cloud.
 
@@ -8,12 +8,15 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
-| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.6 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
+| Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.30.2 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
+| Traeger Grill | `traeger_grill.c4z` | thermostatV2 | 2026.12.30.7 | One per grill, thermostat style. Grill temperature, set temperature, modes, Extras, hold, events and variables |
+| My Traeger | `my_traeger.c4z` | UI button (web page) | 2026.12.30.1 | One per grill, full-page style. The grill page plus the same events, variables, commands and keypad buttons |
+
+Use **Traeger Grill** or **My Traeger** for a grill, not both. They can run side by side on the same grill if you really want both screens.
 
 ## Features
 
-- **My Traeger page:** a second tile that opens a full page for the grill: a Grill card (state, set temperature, grill temperature in a ring), Timer and Probe cards, Super Smoke / Keep Warm / Shut Down buttons and a Pellets bar. Tap a card to change it. While cooking, a smoke and flame background climbs the page as the grill heats. Controls show only when the grill can use them (set temperature, Cook/Smoke and Keep Warm while cooking, probe target while the probe is plugged in, timer while cooking, Shut Down with a second tap, Start only when remote start is allowed). The thermostat tile stays as it is.
+- **My Traeger page (My Traeger driver):** a full page for the grill: a Grill card (state, set temperature, grill temperature in a ring), Timer and Probe cards, Super Smoke / Keep Warm / Shut Down buttons and a Pellets bar. Tap a card to change it. While cooking, a smoke and flame background climbs the page as the grill heats. Controls show only when the grill can use them (set temperature, Cook/Smoke and Keep Warm while cooking, probe target while the probe is plugged in, timer while cooking, Shut Down with a second tap, Start only when remote start is allowed).
 - **Thermostat screen:** the current temperature is the grill temperature and the setpoint is the grill's set temperature (165 F up to the grill's maximum).
 - **Modes:** Off, Cook and Smoke. Smoke turns Super Smoke on and limits the setpoint to 225 F. Off shuts the grill down and starts its cool-down.
 - **Extras:** Super Smoke and Keep Warm buttons, plus a probe target list of meat doneness presets (beef and lamb rare to well done, pork, poultry, fish, ground meat, ribs, brisket, pulled pork).
@@ -54,7 +57,7 @@ These follow the same cloud protocol but have not been confirmed on a grill yet.
 | Celsius grills | Untested | Converted in the driver |
 | Grills without a pellet sensor | Untested | Pellet level shows "No pellet sensor" |
 | Thermostat Extras and hold on the Control4 apps | Untested | |
-| My Traeger page tile | Untested | New in 2026.12.30.2, redesigned in 2026.12.30.3 |
+| My Traeger driver | Untested | New in 2026.12.30.7 (driver version 2026.12.30.1) |
 
 ## Known limitations
 
@@ -73,14 +76,14 @@ These follow the same cloud protocol but have not been confirmed on a grill yet.
 1. Download both `.c4z` files from the newest folder in [`c4z/`](c4z/).
 2. In Composer Pro, add **Traeger Cloud Agent** under Agents.
 3. In the agent's Properties, enter the Traeger app email and password. It signs in by itself. Check **Account Status**, **Grills Found** and **Live Updates**.
-4. Add one **Traeger Grill** driver per grill and choose the grill in its **Grill** property. With one grill on the account, it is chosen automatically. The driver makes two tiles in its room: the thermostat and **My Traeger** (shown under Comfort).
+4. For each grill, add either **Traeger Grill** (thermostat) or **My Traeger** (full page, shown under Comfort), and choose the grill in its **Grill** property. With one grill on the account, it is chosen automatically.
 5. Set **Allow Remote Start** only if lighting the grill unattended is safe where it stands. Refresh Navigators.
 
 ## Updates
 
 Both drivers check this repo's `releases.json`. **Current Version** shows what is installed and **Server Version** the newest stable release. **Available Versions** lists every newer release, beta included; pick one and run **Install Selected Version**, or run **Update to Latest Stable**. **Automatic Updates** is off by default. When on, it installs stable releases once they have been stable for **Stable Days**, between 2 and 5 AM. Downloads are checked against their SHA-256 first.
 
-**My Traeger tile on an existing grill driver:** Control4 creates a driver's tiles only when the driver is added. Updating a grill driver from 2026.12.30.1 brings the new code, but the My Traeger tile appears only after the grill driver is deleted and added again (then choose the grill, room, keypad bindings and programming again). The agent does not need to be re-added.
+**Traeger Grill 2026.12.30.2 to .6 (withdrawn)** had the grill page built into the thermostat driver. The page is now the separate My Traeger driver. If you added a grill driver with one of those builds, delete it and add either Traeger Grill 2026.12.30.7 or My Traeger, so no stray page tile is left behind. Copies still on 2026.12.30.1 can simply update. Update the agent to 2026.12.30.2 so it finds My Traeger drivers straight away.
 
 Versions are dates: `YYYY.MM.DD.N` (build date and build number that day). Release status (beta, stable and so on) is kept separately in `releases.json`.
 
@@ -110,7 +113,7 @@ Open an issue with: driver versions, Control4 OS version, grill model, what you 
 |---|---|
 | `c4z/<version>/` | Built drivers for each release |
 | `releases.json` | Release list read by the updater (status, stable date, file URLs, SHA-256) |
-| `src/agent/`, `src/grill/` | Driver source, with the `hub_reporter.lua` and `theory_updater.lua` add-ons |
+| `src/agent/`, `src/grill/`, `src/mytraeger/` | Driver source, with the `hub_reporter.lua` and `theory_updater.lua` add-ons |
 | `src/test_harness.lua` | Simulated controller and Traeger cloud (Lua 5.1 + lua-cjson) |
 | `tools/releases.py` | Adds releases to `releases.json` and changes their status |
 
@@ -119,14 +122,15 @@ Open an issue with: driver versions, Control4 OS version, grill model, what you 
 ```
 cd src/agent && zip -X -r ../../traeger_cloud_agent.c4z driver.xml driver.lua hub_reporter.lua theory_updater.lua www
 cd ../grill  && zip -X -r ../../traeger_grill.c4z driver.xml driver.lua hub_reporter.lua theory_updater.lua www
+cd ../mytraeger && zip -X -r ../../my_traeger.c4z driver.xml driver.lua hub_reporter.lua theory_updater.lua www
 ```
 
 Set `DRIVER_VERSION` in driver.lua and `<version>` in driver.xml (`YYYYMMDDNN`) for every build.
 
-Tests: `cd src && lua5.1 test_harness.lua agent grill`
+Tests: `cd src && lua5.1 test_harness.lua agent grill mytraeger`
 
 ## Licence
 
 Copyright 2026 THEORY. All code in this repo was written for THEORY.
 
-The My Traeger page includes the Oswald font (Copyright 2016 The Oswald Project Authors), used under the SIL Open Font License 1.1. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `src/grill/www/fonts/OFL.txt`.
+The My Traeger page includes the Oswald font (Copyright 2016 The Oswald Project Authors), used under the SIL Open Font License 1.1. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `src/mytraeger/www/fonts/OFL.txt`.

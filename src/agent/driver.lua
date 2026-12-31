@@ -14,9 +14,10 @@
   theory_updater.lua (updates from GitHub).
 ]]
 
-DRIVER_VERSION = "2026.12.30.1"
+DRIVER_VERSION = "2026.12.30.2"
 UPDATE_REPO = "theoryav/control4-traeger"
 GRILL_C4Z = "traeger_grill.c4z"
+PAGE_C4Z = "my_traeger.c4z"   -- My Traeger page driver (same messages as the grill driver)
 
 require("hub_reporter")
 require("theory_updater")
@@ -773,11 +774,13 @@ end
 ---------------------------------------------------------------------------
 function GrillDriverIds()
   local ids = {}
-  local ok, devs = pcall(C4.GetDevicesByC4iName, C4, GRILL_C4Z)
-  if ok and type(devs) == "table" then
-    for k in pairs(devs) do
-      local id = tonumber(k)
-      if id then ids[#ids + 1] = id end
+  for _, file in ipairs({ GRILL_C4Z, PAGE_C4Z }) do
+    local ok, devs = pcall(C4.GetDevicesByC4iName, C4, file)
+    if ok and type(devs) == "table" then
+      for k in pairs(devs) do
+        local id = tonumber(k)
+        if id then ids[#ids + 1] = id end
+      end
     end
   end
   return ids

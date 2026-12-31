@@ -2,8 +2,33 @@
   "family": "traeger",
   "releases": [
     {
-      "version": "2026.12.30.6",
+      "version": "2026.12.30.7",
       "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Traeger is now its own driver (my_traeger.c4z), an alternative to the Traeger Grill thermostat: choose one per grill. Traeger Grill is thermostat-only again (2026.12.30.7). Agent 2026.12.30.2 also finds My Traeger drivers. Traeger Grill 2026.12.30.2 to .6 withdrawn.",
+      "files": {
+        "traeger_cloud_agent.c4z": {
+          "version": "2026.12.30.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.7/traeger_cloud_agent.c4z",
+          "sha256": "6c953a0e3bd5e5ab13b8c391e6bfb136d84517bf40cc9075b3f94faec9edb531"
+        },
+        "traeger_grill.c4z": {
+          "version": "2026.12.30.7",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.7/traeger_grill.c4z",
+          "sha256": "f56721198bee452240a20d57cbf87e02cf915b94edb7fdc2a30c84d379ef54e0"
+        },
+        "my_traeger.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.7/my_traeger.c4z",
+          "sha256": "93c3e601f6e5f745023eed7141709e52ff9575d9ff105093f77a91a897f48783"
+        }
+      }
+    },
+    {
+      "version": "2026.12.30.6",
+      "status": "withdrawn",
       "critical": false,
       "published": "2026-12-31",
       "stable_since": null,
@@ -18,7 +43,7 @@
     },
     {
       "version": "2026.12.30.5",
-      "status": "beta",
+      "status": "withdrawn",
       "critical": false,
       "published": "2026-12-31",
       "stable_since": null,
@@ -33,7 +58,7 @@
     },
     {
       "version": "2026.12.30.4",
-      "status": "beta",
+      "status": "withdrawn",
       "critical": false,
       "published": "2026-12-31",
       "stable_since": null,
@@ -48,7 +73,7 @@
     },
     {
       "version": "2026.12.30.3",
-      "status": "beta",
+      "status": "withdrawn",
       "critical": false,
       "published": "2026-12-31",
       "stable_since": null,
@@ -63,7 +88,7 @@
     },
     {
       "version": "2026.12.30.2",
-      "status": "beta",
+      "status": "withdrawn",
       "critical": false,
       "published": "2026-12-31",
       "stable_since": null,
