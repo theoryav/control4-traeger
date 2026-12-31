@@ -5,8 +5,8 @@
 	<name>My Traeger</name>
 	<model>My Traeger (WiFire grill page)</model>
 	<created>12/30/2026 23:20</created>
-	<modified>12/30/2026 23:20</modified>
-	<version>2026123001</version>
+	<modified>12/30/2026 23:30</modified>
+	<version>2026123002</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -20,10 +20,55 @@
 		<web_view_url proxybindingid="5001">controller://driver/my_traeger/index.html</web_view_url>
 		<mobile_web_view_enabled>true</mobile_web_view_enabled>
 		<navigator_display_option proxybindingid="5001">
+			<Icon height="70" width="70">controller://driver/my_traeger/icons/off_70.png</Icon>
+			<Icon height="90" width="90">controller://driver/my_traeger/icons/off_90.png</Icon>
+			<Icon height="300" width="300">controller://driver/my_traeger/icons/off_300.png</Icon>
 			<display_icons>
-				<Icon height="300" width="300">controller://driver/my_traeger/icons/grill_300.png</Icon>
-				<Icon height="90" width="90">controller://driver/my_traeger/icons/grill_90.png</Icon>
-				<Icon height="70" width="70">controller://driver/my_traeger/icons/grill_70.png</Icon>
+				<state id="default">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/off_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/off_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/off_300.png</Icon>
+				</state>
+				<state id="off">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/off_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/off_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/off_300.png</Icon>
+				</state>
+				<state id="heating">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/heating_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/heating_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/heating_300.png</Icon>
+				</state>
+				<state id="smoking">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/smoking_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/smoking_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/smoking_300.png</Icon>
+				</state>
+				<state id="cooking">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/cooking_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/cooking_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/cooking_300.png</Icon>
+				</state>
+				<state id="keepwarm">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/keepwarm_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/keepwarm_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/keepwarm_300.png</Icon>
+				</state>
+				<state id="cooldown">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/cooldown_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/cooldown_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/cooldown_300.png</Icon>
+				</state>
+				<state id="error">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/error_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/error_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/error_300.png</Icon>
+				</state>
+				<state id="offline">
+					<Icon height="70" width="70">controller://driver/my_traeger/icons/offline_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/my_traeger/icons/offline_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/my_traeger/icons/offline_300.png</Icon>
+				</state>
 			</display_icons>
 		</navigator_display_option>
 	</capabilities>

@@ -10,7 +10,7 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 |---|---|---|---|---|
 | Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.30.2 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
 | Traeger Grill | `traeger_grill.c4z` | thermostatV2 | 2026.12.30.7 | One per grill, thermostat style. Grill temperature, set temperature, modes, Extras, hold, events and variables |
-| My Traeger | `my_traeger.c4z` | UI button (web page) | 2026.12.30.1 | One per grill, full-page style. The grill page plus the same events, variables, commands and keypad buttons |
+| My Traeger | `my_traeger.c4z` | UI button (web page) | 2026.12.30.2 | One per grill, full-page style. The grill page, a tile icon that follows the grill state, plus the same events, variables, commands and keypad buttons |
 
 Use **Traeger Grill** or **My Traeger** for a grill, not both. They can run side by side on the same grill if you really want both screens.
 
@@ -57,7 +57,7 @@ These follow the same cloud protocol but have not been confirmed on a grill yet.
 | Celsius grills | Untested | Converted in the driver |
 | Grills without a pellet sensor | Untested | Pellet level shows "No pellet sensor" |
 | Thermostat Extras and hold on the Control4 apps | Untested | |
-| My Traeger driver | Untested | New in 2026.12.30.7 (driver version 2026.12.30.1) |
+| My Traeger driver | Untested | New in 2026.12.30.7 (driver 2026.12.30.1); state icons from driver 2026.12.30.2 |
 
 ## Known limitations
 

@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.30.8",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Traeger 2026.12.30.2: tile icon follows the grill state (off, heating, smoking, cooking, keep warm, cooling down, error, offline). Add this version fresh: icon states are read when the driver is added.",
+      "files": {
+        "my_traeger.c4z": {
+          "version": "2026.12.30.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.8/my_traeger.c4z",
+          "sha256": "5c46f40de5a95abf687e1b64133dd742a23b41597886b38fb8837703eb1cf81a"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.7",
       "status": "beta",
       "critical": false,

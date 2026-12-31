@@ -12,7 +12,7 @@
   theory_updater.lua (updates from GitHub).
 ]]
 
-DRIVER_VERSION = "2026.12.30.1"
+DRIVER_VERSION = "2026.12.30.2"
 UPDATE_REPO = "theoryav/control4-traeger"
 AGENT_C4Z = "traeger_cloud_agent.c4z"
 
@@ -787,9 +787,36 @@ function PageJson()
   return body
 end
 
+-- tile icon: off, heating, smoking, cooking, keepwarm, cooldown, error, offline
+ICON_TEXT = { off = "Off", heating = "Heating", smoking = "Smoking", cooking = "Cooking", keepwarm = "Keep Warm",
+  cooldown = "Cooling down", error = "Grill error", offline = "Offline" }
+function IconState()
+  local st = S.st
+  if not st.have or not Online() then return "offline" end
+  local err = tonumber(st.errors)
+  if err and err > 0 then return "error" end
+  local code = st.system_status or ""
+  if code == "8" or code == "9" then return "cooldown" end
+  if IsCooking() then
+    if code == "4" or code == "5" then return "heating" end
+    if Eff("keepwarm") == "1" then return "keepwarm" end
+    if Eff("smoke") == "1" then return "smoking" end
+    return "cooking"
+  end
+  return "off"
+end
+
+function UpdateIcon(force)
+  local icon = IconState()
+  if icon == S.icon and not force then return end
+  S.icon = icon
+  C4:SendToProxy(PAGE_PROXY, "ICON_CHANGED", { icon = icon, icon_description = ICON_TEXT[icon] or icon })
+end
+
 -- send the state to the page; unchanged state is not sent again (unless forced)
 function PublishPage(force)
   if S.pageTimer then S.pageTimer:Cancel(); S.pageTimer = nil end
+  UpdateIcon(force)
   local body = PageJson()
   if body == S.pageBody and not force then return end
   S.pageBody = body
