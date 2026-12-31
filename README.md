@@ -9,11 +9,11 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
-| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.2 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
+| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.3 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
 
 ## Features
 
-- **My Traeger page:** a second tile that opens a full page for the grill: grill temperature against the set temperature, state, pellet level, probe with doneness presets, cook timer countdown. Controls show only when the grill can use them (set temperature, Cook/Smoke and Keep Warm while cooking, probe target while the probe is plugged in, timer while cooking, Shut Down with a second tap, Start only when remote start is allowed). The thermostat tile stays as it is.
+- **My Traeger page:** a second tile that opens a full page for the grill: a Grill card (state, set temperature, grill temperature in a ring), Timer and Probe cards, Super Smoke / Keep Warm / Shut Down buttons and a Pellets bar. Tap a card to change it. Controls show only when the grill can use them (set temperature, Cook/Smoke and Keep Warm while cooking, probe target while the probe is plugged in, timer while cooking, Shut Down with a second tap, Start only when remote start is allowed). The thermostat tile stays as it is.
 - **Thermostat screen:** the current temperature is the grill temperature and the setpoint is the grill's set temperature (165 F up to the grill's maximum).
 - **Modes:** Off, Cook and Smoke. Smoke turns Super Smoke on and limits the setpoint to 225 F. Off shuts the grill down and starts its cool-down.
 - **Extras:** Super Smoke and Keep Warm buttons, plus a probe target list of meat doneness presets (beef and lamb rare to well done, pork, poultry, fish, ground meat, ribs, brisket, pulled pork).
@@ -54,7 +54,7 @@ These follow the same cloud protocol but have not been confirmed on a grill yet.
 | Celsius grills | Untested | Converted in the driver |
 | Grills without a pellet sensor | Untested | Pellet level shows "No pellet sensor" |
 | Thermostat Extras and hold on the Control4 apps | Untested | |
-| My Traeger page tile | Untested | New in 2026.12.30.2 |
+| My Traeger page tile | Untested | New in 2026.12.30.2, redesigned in 2026.12.30.3 |
 
 ## Known limitations
 
@@ -128,3 +128,5 @@ Tests: `cd src && lua5.1 test_harness.lua agent grill`
 ## Licence
 
 Copyright 2026 THEORY. All code in this repo was written for THEORY.
+
+The My Traeger page includes the Oswald font (Copyright 2016 The Oswald Project Authors), used under the SIL Open Font License 1.1. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `src/grill/www/fonts/OFL.txt`.

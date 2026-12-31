@@ -5,176 +5,209 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>My Traeger</title>
 <style>
+  /* Oswald, SIL Open Font License 1.1 (fonts/OFL.txt) */
+  @font-face { font-family: "Oswald"; font-weight: 600; font-style: normal; src: url("fonts/oswald-600.woff2") format("woff2"); }
   :root {
-    --bg: #0f1115; --card: #1a1d24; --card2: #232731; --line: #2c313d;
-    --text: #f1f3f7; --dim: #8d94a5; --accent: #e8701a; --accent-ink: #1c0d02;
-    --blue: #3d8bfd; --green: #3fbf7f; --amber: #f0a830; --red: #ef5350;
+    --card: rgba(58, 22, 4, .78); --card-on: rgba(92, 36, 6, .92); --sheet: #2a1306;
+    --text: #fff; --dim: rgba(255, 236, 222, .72); --ring: #ff7a1f; --hot: #ff8a2a; --green: #39d98a; --red: #ff5a4a;
+    --num: "Oswald", "Roboto Condensed", "Arial Narrow", "sans-serif-condensed", "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  html, body { margin: 0; height: 100%; color: var(--text);
     font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
-  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
-  button:disabled { opacity: .35; cursor: default; }
+  body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(120% 70% at 50% 38%, #f2650a 0%, #d24f06 45%, #a83c05 100%); background-attachment: fixed; }
+  body.off { background: radial-gradient(120% 70% at 50% 38%, #8a4a24 0%, #5d3218 50%, #3a1f10 100%); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  button:disabled { opacity: .4; cursor: default; }
+  .cond { font-family: var(--num); font-stretch: condensed; font-weight: 600; letter-spacing: 0; }
+  .cap { font-family: var(--num); font-stretch: condensed; font-weight: 600; text-transform: uppercase; font-size: 19px; letter-spacing: .02em; }
 
-  header { display: flex; align-items: center; gap: 12px; padding: 16px 20px 8px; }
-  header .title { flex: 1; min-width: 0; }
-  header h1 { margin: 0; font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  header .model { color: var(--dim); font-size: 13px; margin-top: 2px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-    background: var(--card); font-size: 13px; color: var(--dim); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
-  .online .dot { background: var(--green); }
-  .pellets { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
-  .hopper { width: 14px; height: 22px; border: 2px solid var(--dim); border-radius: 2px 2px 4px 4px; position: relative; overflow: hidden; }
-  .hopper i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--accent); transition: height .4s; }
-  .hopper.low i { background: var(--red); }
+  header { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 20px 10px; min-height: 56px; }
+  header .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.45); flex: none; }
+  header.online .dot { background: var(--green); }
+  header h1 { margin: 0; font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
 
-  main { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 0; overflow-y: auto; }
-  @media (min-width: 760px) and (orientation: landscape) {
-    main { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; }
-    .hero { min-height: calc(100vh - 190px); justify-content: center; }
-    .dial { width: 240px; height: 240px; }
+  main { flex: 1; overflow-y: auto; padding: 6px 18px calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+  .wrap { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  @media (min-width: 900px) and (orientation: landscape) {
+    .wrap { max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+    .wrap > .col { display: flex; flex-direction: column; gap: 14px; }
   }
+  .col { display: contents; }
+  @media (min-width: 900px) and (orientation: landscape) { .col { display: flex; } }
 
-  .hero { background: var(--card); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .dial { position: relative; width: 190px; height: 190px; margin: 2px 0 12px; }
-  .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(135deg); }
-  .dial .track { fill: none; stroke: var(--card2); stroke-width: 10; stroke-linecap: round; }
-  .dial .arc { fill: none; stroke: var(--state, var(--dim)); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .6s, stroke .3s; }
-  .dial .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .dial .temp { font-size: 52px; font-weight: 300; letter-spacing: -1px; line-height: 1; }
-  .dial .temp small { font-size: 22px; vertical-align: top; margin-left: 2px; color: var(--dim); }
-  .dial .set { color: var(--dim); font-size: 14px; margin-top: 8px; }
-  .heating .dial .arc { animation: glow 1.6s ease-in-out infinite; }
-  @keyframes glow { 50% { opacity: .55; } }
-  .state { font-size: 22px; font-weight: 600; }
-  .sub { color: var(--dim); margin-top: 6px; font-size: 14px; min-height: 18px; }
+  .card { background: var(--card); border-radius: 26px; padding: 18px 20px; text-align: left; width: 100%; position: relative;
+    box-shadow: 0 10px 30px rgba(60, 20, 0, .25); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  button.card:active { background: var(--card-on); }
+  .card .muted { color: var(--dim); font-size: 16px; }
+  .chev { position: absolute; right: 16px; top: 18px; width: 9px; height: 9px; border: solid rgba(255,255,255,.5); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+
+  .grill { display: flex; align-items: center; min-height: 160px; }
+  .grill .left { flex: 1; display: flex; flex-direction: column; gap: 6px; align-self: stretch; }
+  .grill .left .grow { flex: 1; }
+  .setto { color: var(--dim); font-size: 16px; }
+  .setto b { color: var(--text); font-family: var(--num); font-stretch: condensed; font-weight: 600; font-size: 30px; margin-left: 6px; }
+  .ring { width: 128px; height: 128px; flex: none; position: relative; }
+  .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring .trk { fill: none; stroke: rgba(255,255,255,.10); stroke-width: 5; }
+  .ring .arc { fill: none; stroke: var(--ring); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .7s; }
+  .ring .val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 46px; }
+  .heating .ring .arc { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .pair .card { min-width: 0; overflow: hidden; }
+  .pair .card { min-height: 156px; display: flex; flex-direction: column; }
+  .pair .grow { flex: 1; }
+  .big { font-size: 54px; line-height: 1.05; white-space: nowrap; }
+  .big.long { font-size: 40px; }
+  .big small { font-size: 26px; vertical-align: top; }
+  .probe-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
+  .probe-set { text-align: right; color: var(--dim); font-size: 15px; line-height: 1.2; }
+  .probe-set b { display: block; color: var(--text); font-family: var(--num); font-stretch: condensed; font-weight: 600; font-size: 24px; }
+  .sub2 { color: var(--dim); font-size: 15px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+  .act { background: var(--card); border-radius: 24px; height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    font-size: 16px; color: var(--dim); box-shadow: 0 10px 30px rgba(60, 20, 0, .25); border: 2px solid transparent; }
+  .act svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .act.on { border-color: var(--hot); color: #fff; background: var(--card-on); }
+  .act.on svg { stroke: var(--hot); }
+  .act.arm { background: var(--red); color: #fff; }
+  .act.arm svg { stroke: #fff; }
+  .start { height: 64px; border-radius: 24px; background: #fff; color: #a83c05; font-size: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+  .start svg { width: 22px; height: 22px; fill: currentColor; }
+  .note { text-align: center; color: #fff; opacity: .85; font-size: 15px; padding: 10px 6px 0; }
+
+  .pellets { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+  .pellets .top { display: flex; justify-content: space-between; align-items: center; }
+  .pellets .pct { font-size: 30px; }
+  .pbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .pbar i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .5s; }
+  .pbar.low i { background: var(--red); }
 
   /* loading: until the first state arrives */
-  body.loading .pill, body.loading .pellets { visibility: hidden; }
-  body.loading .dial svg { animation: spin 1s linear infinite; }
-  body.loading .dial .arc { stroke: #8d94a5; stroke-dashoffset: 300 !important; }
-  body.loading .controls, body.loading footer { opacity: .35; pointer-events: none; }
-  @keyframes spin { from { transform: rotate(135deg); } to { transform: rotate(495deg); } }
+  body.loading .ring svg { animation: spin 1s linear infinite; }
+  body.loading .ring .arc { stroke-dashoffset: 280 !important; stroke: rgba(255,255,255,.7); }
+  body.loading .pair, body.loading .actions, body.loading .pellets { opacity: .35; pointer-events: none; }
+  @keyframes spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
 
-  .controls { display: flex; flex-direction: column; gap: 14px; }
-  .card { background: var(--card); border-radius: 18px; padding: 14px 16px; }
-  .label { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; display: flex; justify-content: space-between; }
-  .label b { color: var(--text); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 13px; }
-  .stepper { display: flex; align-items: center; gap: 10px; }
-  .stepper .v { flex: 1; text-align: center; font-size: 34px; font-weight: 300; }
-  .stepper .v small { font-size: 16px; color: var(--dim); }
-  .round { width: 56px; height: 56px; border-radius: 50%; background: var(--card2); font-size: 30px; line-height: 1; display: flex; align-items: center; justify-content: center; }
-  .round:active { background: #2d3240; }
-  .hint { color: var(--dim); font-size: 13px; margin-top: 8px; }
-  .seg { display: flex; background: var(--card); border-radius: 14px; padding: 4px; }
-  .seg button { flex: 1; padding: 11px 0; border-radius: 11px; font-size: 15px; color: var(--dim); font-weight: 600; }
-  .seg button.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-  .row { display: flex; align-items: center; gap: 12px; }
-  .row .t { flex: 1; }
-  .row .t .n { font-size: 16px; font-weight: 600; }
-  .row .t .d { color: var(--dim); font-size: 13px; margin-top: 2px; }
-  .switch { width: 52px; height: 30px; border-radius: 999px; background: var(--card2); position: relative; transition: background .2s; flex: none; }
-  .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #c9ccd4; transition: left .2s; }
-  .switch.on { background: var(--accent); }
-  .switch.on::after { left: 25px; background: #fff; }
+  /* settings sheet */
+  .shade { position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; background: var(--sheet); border-radius: 26px 26px 0 0;
+    padding: 10px 20px calc(70px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); transition: transform .25s ease-out; max-width: 640px; margin: 0 auto; }
+  .open .shade { opacity: 1; pointer-events: auto; }
+  .open .sheet { transform: none; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); margin: 0 auto 12px; }
+  .sheet h2 { margin: 0 0 14px; font-size: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .x { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.1); font-size: 20px; line-height: 36px; text-align: center; font-family: Arial, sans-serif; font-weight: 400; }
+  .lbl { color: var(--dim); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin: 18px 0 10px; display: flex; justify-content: space-between; }
+  .stepper { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.06); border-radius: 22px; padding: 10px; }
+  .stepper .v { flex: 1; text-align: center; font-size: 52px; }
+  .stepper .v small { font-size: 22px; color: var(--dim); vertical-align: top; }
+  .rnd { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.12); font-size: 32px; line-height: 1; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif; }
+  .rnd:active { background: rgba(255,255,255,.22); }
+  .seg { display: flex; background: rgba(255,255,255,.06); border-radius: 16px; padding: 4px; }
+  .seg button { flex: 1; padding: 12px 0; border-radius: 12px; font-size: 16px; color: var(--dim); font-weight: 600; }
+  .seg button.on { background: var(--ring); color: #fff; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { padding: 8px 12px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); font-size: 13.5px; }
-  .chip small { color: var(--dim); margin-left: 4px; }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .chip.on small { color: var(--accent-ink); }
-  .probe-top { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
-  .probe-top .big { font-size: 34px; font-weight: 300; }
-  .probe-top .big small { font-size: 16px; color: var(--dim); }
-  .bar { height: 6px; border-radius: 3px; background: var(--card2); overflow: hidden; margin: -2px 0 12px; }
-  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s; }
-  .bar.done i { background: var(--green); }
-  .timer-big { font-size: 34px; font-weight: 300; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
-  .more { margin-top: 10px; color: var(--dim); font-size: 13px; text-decoration: underline; padding: 4px 0; }
+  .chip { padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 15px; }
+  .chip small { color: var(--dim); margin-left: 5px; }
+  .chip.on { background: var(--ring); color: #fff; font-weight: 600; }
+  .chip.on small { color: #fff; }
+  .hint { color: var(--dim); font-size: 14px; margin-top: 10px; }
   .hidden { display: none !important; }
 
-  footer { display: flex; gap: 12px; padding: 14px 20px calc(56px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--bg) 30%); }
-  .btn { flex: 1; height: 56px; border-radius: 16px; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); }
-  .btn.danger { background: var(--card2); color: #ff8a80; }
-  .btn.danger.arm { background: var(--red); color: #fff; }
-  .btn svg { width: 22px; height: 22px; fill: currentColor; }
-  .footnote { flex: 1; color: var(--dim); font-size: 14px; text-align: center; padding: 8px 0; }
-
-  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
-    background: #3a2224; color: #ffb4ab; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90%; transition: all .25s; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; z-index: 5;
+    background: #2a0f08; color: #ffb4a8; padding: 11px 16px; border-radius: 14px; font-size: 15px; max-width: 90%; transition: all .25s; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
-  .demo { position: fixed; top: 6px; right: 8px; font-size: 11px; color: var(--dim); }
+  .demo { position: fixed; top: 4px; right: 8px; font-size: 11px; color: rgba(255,255,255,.7); }
 </style>
 </head>
 <body class="loading">
-<header>
-  <div class="title"><h1 id="name">My Traeger</h1><div class="model">Traeger WiFire</div></div>
-  <span class="pill" id="online"><span class="dot"></span><span id="onlineText">Offline</span></span>
-  <span class="pellets hidden" id="pellets"><span class="hopper" id="hopper"><i id="hopperFill"></i></span><span id="pelletText">--%</span></span>
-</header>
+<header id="hdr"><span class="dot"></span><h1 class="cond" id="name">My Traeger</h1></header>
 
-<main>
-  <section class="hero" id="hero">
-    <div class="dial">
-      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" stroke-dasharray="245 327"></circle>
-        <circle class="arc" id="arc" cx="60" cy="60" r="52" stroke-dasharray="245 327" stroke-dashoffset="245"></circle></svg>
-      <div class="mid"><div class="temp" id="temp">--</div><div class="set" id="setLine"></div></div>
-    </div>
-    <div class="state" id="state">Loading…</div>
-    <div class="sub" id="sub"></div>
-  </section>
-
-  <section class="controls" id="controls">
-    <div class="card" id="setCard">
-      <div class="label"><span>Grill temperature</span><b id="setRange"></b></div>
-      <div class="stepper">
-        <button class="round" id="setDown" aria-label="Lower">&minus;</button>
-        <div class="v" id="setVal">--</div>
-        <button class="round" id="setUp" aria-label="Higher">+</button>
+<main><div class="wrap">
+  <div class="col">
+    <button class="card grill" id="grillCard">
+      <div class="left">
+        <div class="cap">Grill</div>
+        <div class="muted" id="state">Loading…</div>
+        <div class="grow"></div>
+        <div class="setto" id="setto"></div>
       </div>
-    </div>
+      <div class="ring">
+        <svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45"></circle>
+          <circle class="arc" id="arc" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle></svg>
+        <div class="val cond" id="temp">--</div>
+      </div>
+    </button>
 
-    <div class="seg" id="modeSeg">
-      <button data-mode="Cook">Cook</button>
-      <button data-mode="Smoke">Smoke</button>
-    </div>
-
-    <div class="card row" id="warmRow">
-      <div class="t"><div class="n">Keep Warm</div><div class="d">Holds food warm at low heat</div></div>
-      <button class="switch" id="warm" aria-label="Keep Warm"></button>
-    </div>
-
-    <div class="card" id="probeCard">
-      <div class="label"><span>Meat probe</span><b id="probeState"></b></div>
-      <div id="probeBody">
-        <div class="probe-top"><div class="big" id="probeTemp">--</div><div class="hint" id="probeTargetText" style="margin:0"></div></div>
-        <div class="bar" id="probeBar"><i id="probeFill"></i></div>
-        <div class="stepper" style="margin-bottom:12px">
-          <button class="round" id="probeDown" aria-label="Lower target">&minus;</button>
-          <div class="v" id="probeVal">--</div>
-          <button class="round" id="probeUp" aria-label="Raise target">+</button>
+    <div class="pair">
+      <button class="card" id="timerCard">
+        <div class="cap">Timer</div>
+        <div class="grow"></div>
+        <div class="big cond" id="timerBig">--</div>
+        <div class="sub2" id="timerSub"></div>
+      </button>
+      <button class="card" id="probeCard">
+        <div class="cap">Probe</div>
+        <div class="sub2" id="probeSub"></div>
+        <div class="grow"></div>
+        <div class="probe-row">
+          <div class="big cond" id="probeTemp">--</div>
+          <div class="probe-set" id="probeSet"></div>
         </div>
-        <div class="chips" id="presets"></div>
-        <button class="more" id="morePresets"></button>
-      </div>
-      <div class="hint" id="probeNone" style="margin:0">Plug the probe into the grill to see it here.</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="actions" id="actions">
+      <button class="act" id="smokeBtn"><svg viewBox="0 0 32 32"><path d="M7 10h13a3 3 0 1 0-3-3"/><path d="M5 16h20a3 3 0 1 1-3 3"/><path d="M8 22h8a2.5 2.5 0 1 1-2.5 2.5"/></svg>Super Smoke</button>
+      <button class="act" id="warmBtn"><svg viewBox="0 0 32 32"><path d="M5 19h22"/><path d="M7 19v3a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-3"/><path d="M11 14c-1.5-1.5 1.5-3 0-5"/><path d="M16 14c-1.5-1.5 1.5-3 0-5"/><path d="M21 14c-1.5-1.5 1.5-3 0-5"/></svg>Keep Warm</button>
+      <button class="act" id="offBtn"><svg viewBox="0 0 32 32"><path d="M16 5v10"/><path d="M10 8.5a10 10 0 1 0 12 0"/></svg><span id="offText">Shut Down</span></button>
+    </div>
+    <button class="start cond hidden" id="startBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="startText">START</span></button>
+    <div class="note hidden" id="note"></div>
+
+    <div class="card pellets" id="pellets">
+      <div class="top"><div class="cap">Pellets</div><div class="pct cond" id="pelletText">--</div></div>
+      <div class="pbar" id="pbar"><i id="pfill"></i></div>
+    </div>
+  </div>
+</div></main>
+
+<div id="sheetWrap">
+  <div class="shade" id="shade"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <h2 class="cond"><span id="sheetTitle"></span><button class="x" id="sheetClose" aria-label="Close">&times;</button></h2>
+
+    <div id="paneGrill">
+      <div class="lbl"><span>Set temperature</span><span id="setRange"></span></div>
+      <div class="stepper"><button class="rnd" id="setDown">&minus;</button><div class="v cond" id="setVal">--</div><button class="rnd" id="setUp">+</button></div>
+      <div class="lbl"><span>Mode</span></div>
+      <div class="seg" id="modeSeg"><button data-mode="Cook">Cook</button><button data-mode="Smoke">Smoke (Super Smoke)</button></div>
+      <div class="hint" id="grillHint"></div>
+      <button class="start cond hidden" id="sheetStart"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="sheetStartText">START</span></button>
     </div>
 
-    <div class="card" id="timerCard">
-      <div class="label"><span>Cook timer</span><b id="timerState"></b></div>
-      <div class="timer-big" id="timerBig">Off</div>
+    <div id="paneTimer">
+      <div class="lbl"><span>Cook timer</span><span id="timerNow"></span></div>
       <div class="chips" id="holds"></div>
+      <div class="hint">When the timer ends, the driver does what its When Timer Ends setting says.</div>
     </div>
-  </section>
-</main>
 
-<footer id="footer">
-  <button class="btn primary hidden" id="start"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="startText">Start</span></button>
-  <button class="btn danger hidden" id="off"><svg viewBox="0 0 24 24"><path d="M11 3h2v10h-2zM16.6 5.4l1.4-1.4A9 9 0 1 1 6 4l1.4 1.4a7 7 0 1 0 9.2 0z"/></svg><span id="offText">Shut down</span></button>
-  <div class="footnote hidden" id="footnote"></div>
-</footer>
+    <div id="paneProbe">
+      <div class="lbl"><span>Probe target</span><span id="probeNow"></span></div>
+      <div class="stepper"><button class="rnd" id="probeDown">&minus;</button><div class="v cond" id="probeVal">--</div><button class="rnd" id="probeUp">+</button></div>
+      <div class="lbl"><span>Doneness</span></div>
+      <div class="chips" id="presets"></div>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -185,7 +218,7 @@
   var lastSeq = -1, lastHeard = 0, toastTimer = null, lastErr = "";
   var pendingSet = null, pendingSetAt = 0, setTimerId = null;
   var pendingProbe = null, pendingProbeAt = 0, probeTimerId = null;
-  var startMode = "Cook", showAllPresets = false, offArmed = 0, timerEndAt = 0;
+  var startMode = "Cook", offArmed = 0, timerEndAt = 0, sheet = "";
   var PENDING_MS = 20000;
 
   function $(id) { return document.getElementById(id); }
@@ -258,120 +291,93 @@
   window.onSubscribeToVariableError = function (n, m) { send({ action: "LOG", text: "subscribeToVariable error " + n + ": " + m }); };
 
   // ---- helpers --------------------------------------------------------------
-  function deg(v) { return v == null ? "--" : v + "°"; }
-  function unitTxt(v) { return v == null ? "--" : v + "°" + S.unit; }
   function curMode() { return S.cooking ? S.mode : startMode; }
   function maxSet() { return curMode() === "Smoke" ? S.setMaxSmoke : S.setMaxCook; }
   function shownSet() { return pendingSet !== null ? pendingSet : Math.min(S.set, maxSet()); }
-  function shownProbe() { return pendingProbe !== null ? pendingProbe : (S.probeTarget != null ? S.probeTarget : null); }
+  function shownProbe() { return pendingProbe !== null ? pendingProbe : S.probeTarget; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function degHtml(v, unit) { return v == null ? "--" : esc(v) + "<small>°" + (unit ? esc(S.unit) : "") + "</small>"; }
   function hms(sec) {
     var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
     return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function presetName(id) { var n = ""; (S.presets || []).forEach(function (p) { if (p.id === id) n = p.name; }); return n; }
+  function canStart() { return S.online && !S.cooking && S.remoteStart; }
+  function canOpen(which) {
+    if (!S || !S.online) return false;
+    if (which === "grill") return S.cooking || canStart();
+    if (which === "timer") return S.cooking;
+    if (which === "probe") return S.probeOn;
+    return false;
   }
 
   // ---- rendering ------------------------------------------------------------
   function render() {
     if (!S) return;
-    document.body.classList.remove("loading");
+    var body = document.body;
+    body.classList.remove("loading");
     var on = S.online, cooking = S.cooking;
+    body.classList.toggle("off", !cooking);
     $("name").textContent = S.name || "My Traeger";
-    $("online").className = "pill" + (on ? " online" : "");
-    $("onlineText").textContent = on ? "Online" : "Offline";
-    show("pellets", S.pellet != null);
-    if (S.pellet != null) {
-      $("hopperFill").style.height = S.pellet + "%";
-      $("hopper").className = "hopper" + (S.pellet <= 20 ? " low" : "");
-      $("pelletText").textContent = S.pellet + "%";
-    }
+    $("hdr").className = on ? "online" : "";
 
-    // hero
+    // grill card
     var heating = cooking && (S.state === "Igniting" || S.state === "Preheating");
-    var color = !on ? "#5b6170" : heating ? "var(--amber)" : cooking ? "var(--accent)" : S.state === "Cool Down" ? "var(--blue)" : "#8d94a5";
-    $("hero").className = "hero" + (heating ? " heating" : "");
-    $("hero").style.setProperty("--state", color);
-    $("temp").innerHTML = S.temp == null ? "--" : esc(S.temp) + "<small>°" + esc(S.unit) + "</small>";
-    $("setLine").textContent = cooking ? "Set " + unitTxt(S.set) : (on ? "Not cooking" : "");
+    $("grillCard").classList.toggle("heating", heating);
+    var text;
+    if (!S.agent) text = "Cloud agent not found";
+    else if (!S.chosen) text = "Choose a grill in Composer";
+    else if (!S.have) text = "Connecting…";
+    else if (!on) text = "Offline";
+    else text = S.state + (cooking && S.mode === "Smoke" ? " · Super Smoke" : "") + (cooking && S.warm ? " · Keep Warm" : "");
+    $("state").textContent = text;
+    $("setto").innerHTML = cooking ? "Set to<b>" + esc(S.set) + "°</b>" : (canStart() ? "Tap to start" : "");
+    $("temp").innerHTML = on && S.temp != null ? esc(S.temp) + "°" : "--";
     var frac = 0;
     if (S.temp != null && on) frac = cooking && S.set ? S.temp / S.set : S.temp / S.setMaxCook;
-    $("arc").setAttribute("stroke-dashoffset", String(245 - 245 * clamp(frac, 0, 1)));
-    var text;
-    if (!S.agent) text = "Traeger Cloud Agent not found";
-    else if (!S.chosen) text = "Choose a grill in Composer";
-    else if (!S.have) text = "Connecting to Traeger…";
-    else if (!on) text = "Grill offline";
-    else text = cooking && S.mode === "Smoke" ? S.state + " · Smoke" : S.state;
-    $("state").textContent = text;
-    var sub = [];
-    if (!on && S.have) sub.push("Turn the grill on at the grill to control it here");
-    else if (!S.have && S.status) sub.push(S.status);
-    if (on && S.warm) sub.push("Keep Warm on");
-    if (on && S.probeOn && S.probe != null) sub.push("Probe " + unitTxt(S.probe));
-    $("sub").textContent = sub.join(" · ");
+    $("arc").setAttribute("stroke-dashoffset", String(283 - 283 * clamp(frac, 0, 1)));
+    $("arc").style.opacity = frac > 0 ? "1" : "0";
+    $("grillCard").disabled = false;
 
-    // set temperature: while cooking, or to choose the start temperature
-    var canStart = on && !cooking && S.remoteStart;
-    show("setCard", cooking || canStart);
-    $("setVal").innerHTML = esc(shownSet()) + "<small>°" + esc(S.unit) + "</small>";
-    $("setRange").textContent = curMode() === "Smoke" ? "Smoke: up to " + unitTxt(S.setMaxSmoke) : S.setMin + "–" + unitTxt(S.setMaxCook);
-    $("setDown").disabled = shownSet() <= S.setMin;
-    $("setUp").disabled = shownSet() >= maxSet();
-
-    // Cook / Smoke (Smoke = Super Smoke)
-    show("modeSeg", cooking || canStart);
-    var segs = $("modeSeg").getElementsByTagName("button");
-    for (var i = 0; i < segs.length; i++) segs[i].className = segs[i].getAttribute("data-mode") === curMode() ? "on" : "";
-
-    // Keep Warm: while cooking
-    show("warmRow", cooking);
-    $("warm").className = "switch" + (S.warm ? " on" : "");
-
-    // probe
-    show("probeCard", on);
-    show("probeBody", S.probeOn);
-    show("probeNone", !S.probeOn);
-    $("probeState").textContent = S.probeOn ? "Connected" : "Not connected";
+    // timer card
+    renderTimer();
+    // probe card
     if (S.probeOn) {
-      var tgt = shownProbe();
-      $("probeTemp").innerHTML = S.probe == null ? "--" : esc(S.probe) + "<small>°" + esc(S.unit) + "</small>";
-      var done = S.probe != null && S.probeTarget != null && S.probe >= S.probeTarget;
-      $("probeTargetText").textContent = S.probeTarget == null ? "No target set" : (done ? "Target reached" : "Target " + unitTxt(S.probeTarget));
-      $("probeBar").className = "bar" + (done ? " done" : "");
-      $("probeFill").style.width = (S.probe != null && S.probeTarget ? clamp(S.probe / S.probeTarget, 0, 1) * 100 : 0) + "%";
-      $("probeVal").innerHTML = tgt == null ? "--" : esc(tgt) + "<small>°" + esc(S.unit) + "</small>";
-      $("probeDown").disabled = tgt != null && tgt <= S.probeMin;
-      $("probeUp").disabled = tgt != null && tgt >= S.probeMax;
-      var html = "", n = 0, list = S.presets || [];
-      list.forEach(function (p, idx) {
-        var sel = p.id === S.preset;
-        if (!showAllPresets && idx >= 6 && !sel) return;
-        n++;
-        html += '<button class="chip' + (sel ? " on" : "") + '" data-preset="' + esc(p.id) + '">' + esc(p.name) + "<small>" + esc(p.t) + "°</small></button>";
-      });
-      $("presets").innerHTML = html;
-      $("morePresets").textContent = showAllPresets ? "Fewer" : "More doneness presets";
-      show("morePresets", list.length > 6);
+      var pn = presetName(S.preset);
+      $("probeSub").textContent = S.probeTarget != null && S.probe != null && S.probe >= S.probeTarget ? "Target reached" : (pn || (S.probeTarget == null ? "Tap to set a target" : "Custom target"));
+      $("probeTemp").innerHTML = degHtml(S.probe, false);
+      $("probeSet").innerHTML = S.probeTarget != null ? "Set to<b>" + esc(S.probeTarget) + "°" + esc(S.unit) + "</b>" : "";
+    } else {
+      $("probeSub").textContent = on ? "Not connected" : "";
+      $("probeTemp").innerHTML = "--";
+      $("probeSet").innerHTML = "";
     }
 
-    // timer: while cooking
-    show("timerCard", cooking);
-    renderTimer();
-    var hh = "";
-    (S.holds || []).forEach(function (h) { hh += '<button class="chip' + (S.hold === h ? " on" : "") + '" data-hold="' + esc(h) + '">' + esc(h.replace(" Minutes", " min").replace(" Hours", " h").replace(" Hour", " h")) + "</button>"; });
-    if (timerEndAt) hh += '<button class="chip" data-hold="Off">Cancel</button>';
-    $("holds").innerHTML = hh;
-
-    // footer
-    show("start", canStart);
-    $("startText").textContent = startMode === "Smoke" ? "Start smoking" : "Start cooking";
-    show("off", cooking);
+    // action buttons: while cooking only
+    show("actions", cooking);
+    $("smokeBtn").className = "act" + (S.mode === "Smoke" ? " on" : "");
+    $("warmBtn").className = "act" + (S.warm ? " on" : "");
     if (Date.now() > offArmed) offArmed = 0;
-    $("off").className = "btn danger" + (offArmed ? " arm" : "") + (cooking ? "" : " hidden");
-    $("offText").textContent = offArmed ? "Tap again to shut down" : "Shut down";
+    $("offBtn").className = "act" + (offArmed ? " arm" : "");
+    $("offText").textContent = offArmed ? "Tap again" : "Shut Down";
+    show("startBtn", canStart());
+    $("startText").textContent = startMode === "Smoke" ? "START SMOKING " + shownSet() + "°" : "START COOKING " + shownSet() + "°";
     var note = "";
-    if (on && !cooking && !S.remoteStart) note = "Start the grill at the grill, then control it here.";
-    $("footnote").textContent = note;
-    show("footnote", note !== "");
+    if (S.have && !on) note = "Turn the grill on at the grill to control it here.";
+    else if (on && !cooking && !S.remoteStart) note = "Start the grill at the grill, then control it here.";
+    $("note").textContent = note;
+    show("note", note !== "");
+
+    // pellets
+    show("pellets", S.pellet != null);
+    if (S.pellet != null) {
+      $("pelletText").textContent = S.pellet + "%";
+      $("pfill").style.width = S.pellet + "%";
+      $("pbar").className = "pbar" + (S.pellet <= 20 ? " low" : "");
+    }
+
+    if (sheet && !canOpen(sheet)) closeSheet();
+    renderSheet();
 
     if (S.error && S.error !== lastErr) { lastErr = S.error; toast(S.error); }
     if (!S.error) lastErr = "";
@@ -380,9 +386,51 @@
   function renderTimer() {
     if (!S) return;
     var left = timerEndAt ? Math.max(0, Math.round((timerEndAt - Date.now()) / 1000)) : 0;
-    $("timerBig").textContent = left > 0 ? hms(left) : (S.timerDone ? "Done" : "Off");
-    $("timerState").textContent = left > 0 ? "Running" : "";
+    $("timerBig").className = "big cond" + (left >= 3600 ? " long" : "");
+    if (left > 0) { $("timerBig").textContent = hms(left); $("timerSub").textContent = "Remaining"; }
+    else if (S.timerDone && S.cooking) { $("timerBig").textContent = "Done"; $("timerSub").textContent = "Tap to set again"; }
+    else { $("timerBig").textContent = "--:--"; $("timerSub").textContent = S.cooking ? "Tap to set" : "Off"; }
+    if (sheet === "timer") $("timerNow").textContent = left > 0 ? hms(left) + " left" : "Off";
   }
+
+  function renderSheet() {
+    if (!sheet || !S) return;
+    show("paneGrill", sheet === "grill"); show("paneTimer", sheet === "timer"); show("paneProbe", sheet === "probe");
+    if (sheet === "grill") {
+      $("sheetTitle").textContent = S.cooking ? "GRILL" : "START THE GRILL";
+      $("setVal").innerHTML = degHtml(shownSet(), true);
+      $("setRange").textContent = curMode() === "Smoke" ? "up to " + S.setMaxSmoke + "°" + S.unit : S.setMin + "–" + S.setMaxCook + "°" + S.unit;
+      $("setDown").disabled = shownSet() <= S.setMin;
+      $("setUp").disabled = shownSet() >= maxSet();
+      var segs = $("modeSeg").getElementsByTagName("button");
+      for (var i = 0; i < segs.length; i++) segs[i].className = segs[i].getAttribute("data-mode") === curMode() ? "on" : "";
+      show("sheetStart", canStart());
+      $("sheetStartText").textContent = $("startText").textContent;
+      $("grillHint").textContent = S.cooking ? "Super Smoke runs up to " + S.setMaxSmoke + "°" + S.unit + "." : "Pick the temperature and mode, then tap Start.";
+    } else if (sheet === "timer") {
+      $("sheetTitle").textContent = "TIMER";
+      var hh = "";
+      (S.holds || []).forEach(function (h) { hh += '<button class="chip' + (S.hold === h ? " on" : "") + '" data-hold="' + esc(h) + '">' + esc(h.replace(" Minutes", " min").replace(" Hours", " h").replace(" Hour", " h")) + "</button>"; });
+      if (timerEndAt) hh += '<button class="chip" data-hold="Off">Cancel timer</button>';
+      $("holds").innerHTML = hh;
+      renderTimer();
+    } else if (sheet === "probe") {
+      $("sheetTitle").textContent = "PROBE";
+      var tgt = shownProbe();
+      $("probeNow").textContent = S.probe != null ? "Now " + S.probe + "°" + S.unit : "";
+      $("probeVal").innerHTML = degHtml(tgt, true);
+      $("probeDown").disabled = tgt != null && tgt <= S.probeMin;
+      $("probeUp").disabled = tgt != null && tgt >= S.probeMax;
+      var html = "";
+      (S.presets || []).forEach(function (p) {
+        html += '<button class="chip' + (p.id === S.preset ? " on" : "") + '" data-preset="' + esc(p.id) + '">' + esc(p.name) + "<small>" + esc(p.t) + "°</small></button>";
+      });
+      $("presets").innerHTML = html;
+    }
+  }
+
+  function openSheet(which) { if (!canOpen(which)) return; sheet = which; renderSheet(); document.getElementById("sheetWrap").className = "open"; }
+  function closeSheet() { sheet = ""; document.getElementById("sheetWrap").className = ""; }
 
   function toast(msg) {
     var t = $("toast"); t.textContent = msg; t.className = "toast show";
@@ -408,32 +456,37 @@
     clearTimeout(probeTimerId);
     probeTimerId = setTimeout(function () { send({ action: "PROBE_TARGET", value: pendingProbe }); pendingProbeAt = Date.now(); }, 800);
   }
+  function hit(id, t) { return $(id).contains(t) && !$(id).disabled; }
 
   document.addEventListener("click", function (e) {
     if (!S) return;
     var el, t = e.target;
-    if ($("setDown").contains(t)) { if (!$("setDown").disabled) nudgeSet(-1); return; }
-    if ($("setUp").contains(t)) { if (!$("setUp").disabled) nudgeSet(1); return; }
-    if ($("probeDown").contains(t)) { if (!$("probeDown").disabled) nudgeProbe(-1); return; }
-    if ($("probeUp").contains(t)) { if (!$("probeUp").disabled) nudgeProbe(1); return; }
+    if (hit("shade", t) || hit("sheetClose", t)) { closeSheet(); return; }
+    if (hit("grillCard", t)) { openSheet("grill"); return; }
+    if (hit("timerCard", t)) { openSheet("timer"); return; }
+    if (hit("probeCard", t)) { openSheet("probe"); return; }
+    if (hit("setDown", t)) { nudgeSet(-1); return; }
+    if (hit("setUp", t)) { nudgeSet(1); return; }
+    if (hit("probeDown", t)) { nudgeProbe(-1); return; }
+    if (hit("probeUp", t)) { nudgeProbe(1); return; }
     if ((el = closest(t, "data-mode"))) {
       var m = el.getAttribute("data-mode");
       if (S.cooking) { if (m !== S.mode) send({ action: "MODE", value: m }); }
       else { startMode = m; if (pendingSet !== null && pendingSet > maxSet()) pendingSet = maxSet(); render(); }
       return;
     }
-    if ($("warm").contains(t)) { send({ action: "KEEP_WARM", value: S.warm ? "0" : "1" }); return; }
     if ((el = closest(t, "data-preset"))) { pendingProbe = null; send({ action: "PROBE_PRESET", value: el.getAttribute("data-preset") }); return; }
-    if ($("morePresets").contains(t)) { showAllPresets = !showAllPresets; render(); return; }
-    if ((el = closest(t, "data-hold"))) { send({ action: "TIMER", value: el.getAttribute("data-hold") }); return; }
-    if ($("start").contains(t)) {
-      if (pendingSet !== null) { clearTimeout(setTimerId); send({ action: "SET_TEMP", value: pendingSet }); }
-      send({ action: "MODE", value: startMode }); return;
-    }
-    if ($("off").contains(t)) {
+    if ((el = closest(t, "data-hold"))) { send({ action: "TIMER", value: el.getAttribute("data-hold") }); closeSheet(); return; }
+    if (hit("smokeBtn", t)) { send({ action: "MODE", value: S.mode === "Smoke" ? "Cook" : "Smoke" }); return; }
+    if (hit("warmBtn", t)) { send({ action: "KEEP_WARM", value: S.warm ? "0" : "1" }); return; }
+    if (hit("offBtn", t)) {
       if (offArmed && Date.now() < offArmed) { offArmed = 0; send({ action: "MODE", value: "Off" }); }
       else { offArmed = Date.now() + 4000; setTimeout(render, 4100); }
       render(); return;
+    }
+    if (hit("startBtn", t) || hit("sheetStart", t)) {
+      if (pendingSet !== null) { clearTimeout(setTimerId); send({ action: "SET_TEMP", value: pendingSet }); }
+      send({ action: "MODE", value: startMode }); closeSheet(); return;
     }
   });
 
@@ -458,7 +511,7 @@
   var demo;
   function startDemo() {
     var d = document.createElement("div"); d.className = "demo"; d.textContent = "Preview - not connected to Control4"; document.body.appendChild(d);
-    demo = { tg: 1, seq: 1, name: "Pellet grill", chosen: true, agent: true, have: true, online: true, status: "Connected", state: "Cooking", cooking: true,
+    demo = { tg: 1, seq: 1, name: "Pellet Grill", chosen: true, agent: true, have: true, online: true, status: "Connected", state: "Cooking", cooking: true,
       mode: "Cook", unit: "F", temp: 248, set: 250, setMin: 165, setMaxCook: 500, setMaxSmoke: 225, step: 5, smoke: false, warm: false,
       probeOn: true, probe: 151, probeTarget: 203, probeMin: 100, probeMax: 210,
       presets: [["beefRare", "Beef/Lamb Rare", 125], ["beefMedRare", "Beef/Lamb Medium Rare", 135], ["beefMedium", "Beef/Lamb Medium", 145],

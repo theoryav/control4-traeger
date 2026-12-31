@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.30.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Traeger Grill: My Traeger page redesigned (cards on a warm background; tap Grill, Timer or Probe to change them). Page only: installs as an update over 2026.12.30.2.",
+      "files": {
+        "traeger_grill.c4z": {
+          "version": "2026.12.30.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.3/traeger_grill.c4z",
+          "sha256": "8e92bffe0feb53253afacb908ff1497114ecfd71f1696abdc4d491b11cb6b255"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.2",
       "status": "beta",
       "critical": false,
