@@ -501,8 +501,9 @@
   var Fire = (function () {
     var cv = $("bg"), ctx = cv.getContext("2d");
     var W = 0, H = 0, running = false, active = false, raf = 0, last = 0;
-    var smokeT = 0, flameT = 0, smoke = 0, flame = 0;
-    var parts = [];
+    // levels 0..1; *H = how far up the page it reaches
+    var T = { smoke: 0, smokeH: 0, flame: 0, flameH: 0 }, L = { smoke: 0, smokeH: 0, flame: 0, flameH: 0 };
+    var parts = [], cardAlpha = "";
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function sprite(stops) {
@@ -523,34 +524,48 @@
     size();
 
     function spawn(kind, anywhere) {
+      var top, y, vy, max;
       if (kind === "s") {
-        var max = 300 + Math.random() * 200;
-        parts.push({ k: "s", x: Math.random() * W, y: anywhere ? Math.random() * H : H + 30, r: 30 + Math.random() * 45, vx: (Math.random() - .5) * .3,
-          vy: -(.35 + Math.random() * .5), life: anywhere ? Math.random() * max * .6 : 0, max: max, ph: Math.random() * 6.3 });
+        // rises from the bottom; how high it gets follows the smoke level
+        vy = -(.35 + Math.random() * .45);
+        max = Math.max(60, (L.smokeH * H + 40) / -vy * (.7 + Math.random() * .4));
+        y = H + 30;
+        var life = 0;
+        if (anywhere) { life = Math.random() * max * .8; y += vy * life; }
+        parts.push({ k: "s", x: Math.random() * W, y: y, r: 26 + Math.random() * 40, vx: (Math.random() - .5) * .3,
+          vy: vy, life: life, max: max, ph: Math.random() * 6.3 });
       } else {
-        var reach = .35 + flame * .65;                                  // hotter = taller flames
-        parts.push({ k: "f", x: W * (.05 + Math.random() * .9), y: H + 6, r: 10 + Math.random() * 16 + flame * 12,
-          vx: (Math.random() - .5) * .5, vy: -(1 + Math.random() * 1.6) * reach * (H / 420), life: 0,
-          max: 40 + Math.random() * 50 * reach, hot: Math.random() < .2, ph: Math.random() * 6.3 });
+        var reach = Math.max(.12, L.flameH) * H;                       // hotter = flames climb higher up the page
+        var mid = !anywhere && Math.random() < .35 * L.flameH;          // some tongues start part way up
+        y = mid ? H - Math.random() * reach * .85 : H + 6;
+        var left = mid ? (y - (H - reach)) : reach;
+        max = 30 + Math.random() * 40;
+        vy = -Math.max(.6, left / max) * (.75 + Math.random() * .5);
+        parts.push({ k: "f", x: W * (.03 + Math.random() * .94), y: y, r: 9 + Math.random() * 14 + L.flame * 10,
+          vx: (Math.random() - .5) * .5, vy: vy, life: 0, max: max, hot: Math.random() < (.12 + .18 * L.flame), ph: Math.random() * 6.3 });
       }
     }
 
     function frame(t, still) {
       if (!still) { raf = requestAnimationFrame(frame); if (t - last < 32) return; last = t; }
-      smoke += (smokeT - smoke) * .03; flame += (flameT - flame) * .03;
+      for (var k in T) L[k] += (T[k] - L[k]) * (still ? 1 : .03);
+      // cards get more solid as the background gets brighter, so text stays clear
+      var ca = (.80 + .14 * L.flame + .04 * L.smoke * L.smokeH).toFixed(3);
+      if (ca !== cardAlpha) { cardAlpha = ca; document.documentElement.style.setProperty("--card", "rgba(30, 16, 8, " + ca + ")"); }
       ctx.clearRect(0, 0, W, H);
-      // ember glow along the bottom, stronger with heat
-      var glow = .08 + flame * .35;
-      var g = ctx.createLinearGradient(0, H, 0, H * (1 - (.25 + flame * .45)));
+      // heat glow rising from the bottom: taller and brighter with temperature
+      var glow = .07 + L.flame * .30, gh = Math.max(.3, L.flameH);
+      var g = ctx.createLinearGradient(0, H, 0, H * (1 - gh));
       g.addColorStop(0, "rgba(255,90,10," + glow.toFixed(3) + ")");
-      g.addColorStop(.5, "rgba(170,40,0," + (glow * .35).toFixed(3) + ")");
+      g.addColorStop(.55, "rgba(190,45,0," + (glow * .45).toFixed(3) + ")");
       g.addColorStop(1, "rgba(80,10,0,0)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       if (still) return;
       var nS = 0, nF = 0, i, p;
       for (i = 0; i < parts.length; i++) { if (parts[i].k === "s") nS++; else nF++; }
-      if (nS < 40 * smoke && Math.random() < .6 * smoke) spawn("s");
-      for (i = 0; i < 4; i++) if (nF < 150 * flame && Math.random() < flame) spawn("f");
+      if (nS < 44 * L.smoke && Math.random() < .7 * L.smoke) spawn("s");
+      var fMax = (60 + 160 * L.flameH) * L.flame;
+      for (i = 0; i < 6; i++) if (nF < fMax && Math.random() < L.flame) spawn("f");
       var keep = [];
       for (i = 0; i < parts.length; i++) {
         p = parts[i]; p.life++;
@@ -560,12 +575,14 @@
         if (p.k === "s") {
           p.x += p.vx + Math.sin(p.ph + p.life * .015) * .25; p.y += p.vy; var r = p.r * (1 + a * 1.4);
           ctx.globalCompositeOperation = "source-over";
-          ctx.globalAlpha = Math.max(0, fade) * .20 * smoke;
+          ctx.globalAlpha = Math.max(0, fade) * .24 * L.smoke;
           ctx.drawImage(SMOKE, p.x - r, p.y - r, r * 2, r * 2);
         } else {
-          p.x += p.vx + Math.sin(p.ph + p.life * .2) * .4; p.y += p.vy; var rf = p.r * (1 - a * .7);
+          p.x += p.vx + Math.sin(p.ph + p.life * .2) * .4; p.y += p.vy; var rf = p.r * (1 - a * .6);
+          // dimmer near the top of the flame, brighter overall when hotter
+          var hgt = Math.max(0, Math.min(1, (H - p.y) / H));
           ctx.globalCompositeOperation = "lighter";
-          ctx.globalAlpha = Math.max(0, fade) * (.12 + flame * .10);
+          ctx.globalAlpha = Math.max(0, fade) * (.09 + L.flame * .11) * (1 - hgt * .45);
           ctx.drawImage(p.hot ? HOT : WARM, p.x - rf, p.y - rf * 1.5, rf * 2, rf * 3);
         }
       }
@@ -581,20 +598,26 @@
     document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
 
     return {
-      // cooking: on/off; temp, smokeMax (Super Smoke limit) and top in the page's units
+      // cooking: on/off; temp, bottom (lowest setting), smokeMax (Super Smoke limit) and top in the page's units
       set: function (cooking, temp, unit, bottom, smokeMax, top) {
         active = !!cooking && temp != null;
-        if (!active) { stop(); parts = []; smoke = flame = 0; ctx.clearRect(0, 0, W, H); return; }
+        if (!active) {
+          stop(); parts = []; for (var k in L) L[k] = 0; ctx.clearRect(0, 0, W, H);
+          cardAlpha = ""; document.documentElement.style.removeProperty("--card"); return;
+        }
         var lo = smokeMax || (unit === "C" ? 107 : 225), hi = top || (unit === "C" ? 260 : 500);
-        var x = (temp - lo) / Math.max(1, hi - lo);
         var b = bottom || (unit === "C" ? 74 : 165);
-        // smoke: light wisps at the lowest setting, thickest at the Super Smoke limit, thinning as flames take over
-        var y = Math.max(0, Math.min(1, (temp - b) / Math.max(1, lo - b)));
-        flameT = x <= 0 ? 0 : Math.min(1, Math.pow(x, .85));
-        smokeT = x <= 0 ? .5 + .5 * y : Math.max(.2, 1 - x * .9);
-        if (!running && smoke === 0 && flame === 0) {         // start at the right level, smoke already drifting
-          smoke = smokeT; flame = flameT;
-          for (var k = 0; k < Math.round(40 * smoke); k++) spawn("s", true);
+        var y = Math.max(0, Math.min(1, (temp - b) / Math.max(1, lo - b)));   // lowest setting .. Super Smoke limit
+        var x = Math.max(0, Math.min(1, (temp - lo) / Math.max(1, hi - lo))); // Super Smoke limit .. top
+        // smoke: light and low at the lowest setting, thickest and full height at the limit, thinning as flames take over
+        T.smoke = x <= 0 ? .45 + .55 * y : Math.max(.2, 1 - x * .9);
+        T.smokeH = x <= 0 ? .4 + .6 * y : 1;   // at least 40% of the page
+        // flames: none up to the limit, then climbing to the top of the page and getting brighter
+        T.flame = x <= 0 ? 0 : Math.pow(x, .8);
+        T.flameH = x <= 0 ? 0 : .4 + .6 * x;   // 40% just above the limit, 100% at the top
+        if (!running && L.smoke === 0 && L.flame === 0) {      // start at the right level, smoke already drifting
+          for (var k2 in T) L[k2] = T[k2];
+          for (var n = 0; n < Math.round(44 * L.smoke); n++) spawn("s", true);
         }
         start();
       }
@@ -638,6 +661,10 @@
       demo.probe = 66; demo.probeTarget = 95; demo.probeMin = 38; demo.probeMax = 99; demo.presets.forEach(function (p) { p.t = Math.round((p.t - 32) * 5 / 9); }); }
     var tm = q.match(/^temp=(\d+)$/);
     if (tm) { demo.temp = +tm[1]; demo.set = demo.temp; demo.state = "Cooking"; demo.mode = demo.temp <= 225 ? "Smoke" : "Cook"; demo.smoke = demo.mode === "Smoke"; }
+    if (q === "climb") {   // preview: heat up from the lowest setting to the top
+      demo.temp = 165; demo.set = 500; demo.state = "Preheating";
+      var climb = setInterval(function () { demo.temp = Math.min(500, demo.temp + 5); demo.seq++; receiveOne(JSON.stringify(demo)); if (demo.temp >= 500) clearInterval(climb); }, 120);
+    }
     if (q === "loading") return;
     setTimeout(function () { receiveOne(JSON.stringify(demo)); }, 300);
   }

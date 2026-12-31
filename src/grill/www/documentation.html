@@ -3,7 +3,7 @@
 <style>body{font-family:Arial,sans-serif;font-size:13px;max-width:820px;margin:16px}h1{font-size:20px}h2{font-size:15px;margin-top:20px;border-bottom:1px solid #ccc}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}table{border-collapse:collapse}</style>
 </head><body>
 <h1>Traeger Grill</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.4</p>
+<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.5</p>
 <p>One Traeger WiFire grill on the Control4 thermostat interface, plus a <b>My Traeger</b> page tile. Needs the <b>Traeger Cloud Agent</b>, which it finds automatically. Unofficial Traeger cloud API.</p>
 
 <h2>Thermostat interface</h2>
@@ -20,7 +20,7 @@
 <p>The driver adds a second tile, <b>My Traeger</b>, that opens a full page for the grill in the Control4 app and on touchscreens. It needs nothing extra: it talks to this driver directly. The thermostat tile stays as it is.</p>
 <ul>
 <li><b>Layout</b>: a Grill card (state, set temperature, grill temperature in a ring), Timer and Probe cards side by side, Super Smoke, Keep Warm and Shut Down buttons, and a Pellets bar (grills with a pellet sensor). Tap the Grill, Timer or Probe card to change its settings.</li>
-<li><b>Background</b>: dark brown when the grill is off. While cooking, a subtle animation follows the grill temperature: light smoke at the lowest setting, thickest at the Super Smoke limit (225 F), then flames that grow up to the grill's top temperature. It pauses when the page is hidden and stays still when the device asks for reduced motion.</li>
+<li><b>Background</b>: dark brown when the grill is off. While cooking, a subtle animation follows the grill temperature: smoke rising from the bottom, covering 40% of the page at the lowest setting and the full page at the Super Smoke limit (225 F); above that, flames climb from 40% of the page to the full height at the grill's top temperature and get brighter as they go. The cards get more solid as it brightens. It pauses when the page is hidden and stays still when the device asks for reduced motion.</li>
 <li><b>Controls</b> appear only when the grill can use them: set temperature, Cook or Smoke (Super Smoke, up to 225 F) and Keep Warm while cooking; probe target with the doneness presets while the probe is plugged in; cook timer (30 minutes to 12 hours, or cancel) while cooking; Shut Down while cooking (tap twice). Start appears only when <b>Allow Remote Start</b> is Yes; otherwise the page says to start the grill at the grill.</li>
 <li>The page uses the same commands as the thermostat, so the thermostat, the page and programming always agree.</li>
 <li>When the driver is first added, the tile is made visible under Comfort in the driver's room. After that, Composer's Navigator visibility settings are left alone.</li>
@@ -79,5 +79,5 @@
 <p>If the Driver Hub agent is installed, this driver reports its log, state and read-only reports to it, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never reported, and grill ids are shortened. Hub actions: Grill Report (includes the page tile status and page log), My Traeger Page State.</p>
 
 <h2>Version history</h2>
-<p>2026.12.30.4 (Dec 2026): smoke and flame background that follows the grill temperature.<br>2026.12.30.3 (Dec 2026): My Traeger page redesigned (cards on a warm background, tap a card to change it).<br>2026.12.30.2 (Dec 2026): My Traeger page tile.<br>2026.12.30.1 (Dec 2026): GitHub updates, Driver Hub report (Grill Report).<br>1.2.0 (Nov 2026): probe doneness presets (Extras list and Set Probe Preset command).<br>1.1.0 (Nov 2026): Smoke mode, Extras (Super Smoke, Keep Warm), hold = cook timer with When Timer Ends, Set Temperature Reached event, Celsius display, failed commands no longer leave the UI showing the requested state.<br>1.0.0 (Nov 2026): first release.</p>
+<p>2026.12.30.5 (Dec 2026): smoke and flames climb the page with temperature (40% minimum, full height at the top temperature).<br>2026.12.30.4 (Dec 2026): smoke and flame background that follows the grill temperature.<br>2026.12.30.3 (Dec 2026): My Traeger page redesigned (cards on a warm background, tap a card to change it).<br>2026.12.30.2 (Dec 2026): My Traeger page tile.<br>2026.12.30.1 (Dec 2026): GitHub updates, Driver Hub report (Grill Report).<br>1.2.0 (Nov 2026): probe doneness presets (Extras list and Set Probe Preset command).<br>1.1.0 (Nov 2026): Smoke mode, Extras (Super Smoke, Keep Warm), hold = cook timer with When Timer Ends, Set Temperature Reached event, Celsius display, failed commands no longer leave the UI showing the requested state.<br>1.0.0 (Nov 2026): first release.</p>
 </body></html>

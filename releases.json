@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.30.5",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Traeger Grill: My Traeger smoke and flames now climb the page with temperature (at least 40% of the page, full height at the top temperature) and brighten; cards get more solid as it brightens. Page only.",
+      "files": {
+        "traeger_grill.c4z": {
+          "version": "2026.12.30.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.5/traeger_grill.c4z",
+          "sha256": "7e9189b6172486902976cc1ff5cf0f38e46536b9e95bea1c4cc273eea23ebee2"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.4",
       "status": "beta",
       "critical": false,
