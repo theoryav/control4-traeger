@@ -606,6 +606,12 @@ cloud.rejectCommands = false
 check(pageState().error ~= "", "page gets the error: " .. tostring(pageState().error))
 push({ system_status = 6, set = 300, keepwarm = 0, smoke = 0 })
 advance(21000)
+local nPv = #cloud.commands
+page.ExecuteCommand("LUA_ACTION", { ACTION = "PreviewBackground" }); advance(500)
+local pv = pageState()
+check(pv.preview > 0 and pv.previewLen == 30 and #cloud.commands == nPv, "Preview Background: page only, nothing sent to the grill")
+advance(32000)
+check(pageState().preview == 0 and #cloud.commands == nPv, "preview ends after 30 s")
 check(page._persist["ComfortShown"] == nil, "no Comfort change without a room (harness)")
 
 -- MQTT keep-alive pings

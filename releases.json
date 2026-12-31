@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.31.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Traeger: Preview Background action plays the page background from 165 to 500 F for 30 seconds on the page only; nothing is sent to the grill.",
+      "files": {
+        "my_traeger.c4z": {
+          "version": "2026.12.31.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.2/my_traeger.c4z",
+          "sha256": "1bc6597bc608abcfe56f27b54f95202a921517840ab45d9c62fcc2c0cd9206e8"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.1",
       "status": "beta",
       "critical": false,

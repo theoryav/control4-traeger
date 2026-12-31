@@ -125,6 +125,7 @@
   .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; z-index: 5;
     background: #2a0f08; color: #ffb4a8; padding: 11px 16px; border-radius: 14px; font-size: 15px; max-width: 90%; transition: all .25s; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
+  .pv { position: fixed; top: 60px; white-space: nowrap; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(0,0,0,.65); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13px; pointer-events: none; }
   .demo { position: fixed; top: 4px; right: 8px; font-size: 11px; color: rgba(255,255,255,.7); }
 </style>
 </head>
@@ -213,6 +214,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="pv hidden" id="pv"></div>
 
 <script>
 (function () {
@@ -277,6 +279,7 @@
     lastSeq = st.seq;
     S = st;
     timerEndAt = S.timerLeft > 0 ? Date.now() + S.timerLeft * 1000 : 0;
+    startPreview();
     if (pendingSet !== null && (S.set === pendingSet || Date.now() - pendingSetAt > PENDING_MS)) pendingSet = null;
     if (pendingProbe !== null && (S.probeTarget === pendingProbe || Date.now() - pendingProbeAt > PENDING_MS)) pendingProbe = null;
     render();
@@ -315,13 +318,41 @@
     return false;
   }
 
+  // ---- background preview (Composer action): the sweep plays on this page only ----
+  var pvStart = 0, pvEnd = 0, pvSeen = 0, pvTimer = null;
+  function previewOn() { return pvEnd > Date.now(); }
+  function startPreview() {
+    if (!S.preview || S.preview === pvSeen) return;
+    var elapsed = Math.max(0, (S.time || S.preview) - S.preview), len = S.previewLen || 30;
+    if (elapsed >= len) return;
+    pvSeen = S.preview;
+    pvStart = Date.now() - elapsed * 1000; pvEnd = pvStart + len * 1000;
+    clearInterval(pvTimer);
+    pvTimer = setInterval(tickPreview, 250);
+    tickPreview();
+  }
+  function tickPreview() {
+    if (!S) return;
+    var lo = S.setMin, hi = S.setMaxCook;
+    if (!previewOn()) {
+      clearInterval(pvTimer); pvTimer = null; show("pv", false);
+      Fire.set(false); render(); return;
+    }
+    var f = Math.min(1, (Date.now() - pvStart) / (pvEnd - pvStart));
+    var t = Math.round(lo + (hi - lo) * f);
+    document.body.classList.remove("off");
+    Fire.set(true, t, S.unit, S.setMin, S.setMaxSmoke, S.setMaxCook);
+    $("pv").textContent = "Background preview · " + t + "°" + S.unit + " (grill not changed)";
+    show("pv", true);
+  }
+
   // ---- rendering ------------------------------------------------------------
   function render() {
     if (!S) return;
     var body = document.body;
     body.classList.remove("loading");
     var on = S.online, cooking = S.cooking;
-    body.classList.toggle("off", !cooking);
+    body.classList.toggle("off", !cooking && !previewOn());
     $("name").textContent = S.name || "My Traeger";
     $("hdr").className = on ? "online" : "";
 
@@ -380,7 +411,7 @@
       $("pbar").className = "pbar" + (S.pellet <= 20 ? " low" : "");
     }
 
-    Fire.set(on && cooking, S.temp, S.unit, S.setMin, S.setMaxSmoke, S.setMaxCook);
+    if (!previewOn()) Fire.set(on && cooking, S.temp, S.unit, S.setMin, S.setMaxSmoke, S.setMaxCook);
     if (sheet && !canOpen(sheet)) closeSheet();
     renderSheet();
 
@@ -665,6 +696,8 @@
       demo.temp = 165; demo.set = 500; demo.state = "Preheating";
       var climb = setInterval(function () { demo.temp = Math.min(500, demo.temp + 5); demo.seq++; receiveOne(JSON.stringify(demo)); if (demo.temp >= 500) clearInterval(climb); }, 120);
     }
+    if (q === "preview") { demo.cooking = false; demo.mode = "Off"; demo.state = "Idle"; demo.temp = 71; demo.timerLeft = 0; demo.probeOn = false;
+      demo.preview = Math.floor(Date.now() / 1000); demo.time = demo.preview; demo.previewLen = 30; }
     if (q === "loading") return;
     setTimeout(function () { receiveOne(JSON.stringify(demo)); }, 300);
   }

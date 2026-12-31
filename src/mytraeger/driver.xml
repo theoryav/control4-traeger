@@ -5,8 +5,8 @@
 	<name>My Traeger</name>
 	<model>My Traeger (WiFire grill page)</model>
 	<created>12/30/2026 23:20</created>
-	<modified>12/31/2026 02:50</modified>
-	<version>2026123101</version>
+	<modified>12/31/2026 03:15</modified>
+	<version>2026123102</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -206,6 +206,10 @@
 			<action>
 				<name>Refresh</name>
 				<command>Refresh</command>
+			</action>
+			<action>
+				<name>Preview Background (page only, 30 s)</name>
+				<command>PreviewBackground</command>
 			</action>
 			<action>
 				<name>Toggle Super Smoke</name>

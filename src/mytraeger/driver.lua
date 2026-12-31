@@ -12,7 +12,7 @@
   theory_updater.lua (updates from GitHub).
 ]]
 
-DRIVER_VERSION = "2026.12.31.1"
+DRIVER_VERSION = "2026.12.31.2"
 UPDATE_REPO = "theoryav/control4-traeger"
 AGENT_C4Z = "traeger_cloud_agent.c4z"
 
@@ -732,6 +732,16 @@ function GrillName()
   return n
 end
 
+-- Preview Background: the page plays its background from the lowest setting to the top
+-- temperature. Page only: nothing is sent to the grill.
+PREVIEW_SECONDS = 30
+function PreviewBackground()
+  S.previewAt = os.time()
+  pcall(HubReporter.Log, "info", "Background preview started (page only)")
+  PublishPage(true)
+  C4:SetTimer((PREVIEW_SECONDS + 1) * 1000, function() PublishPage(true) end)
+end
+
 function PageJson()
   local st = S.st
   local connected = Online() and true or false
@@ -783,6 +793,8 @@ function PageJson()
     '"pellet":' .. (pelletKnown and tostring(pellet) or "null"),
     '"remoteStart":' .. JsonBool(Prop("Allow Remote Start") == "Yes"),
     '"error":' .. JsonStr(err),
+    '"preview":' .. ((S.previewAt and os.time() - S.previewAt < PREVIEW_SECONDS) and S.previewAt or 0),
+    '"previewLen":' .. PREVIEW_SECONDS,
   }, ",")
   return body
 end
@@ -1125,6 +1137,7 @@ function ExecuteCommand(strCommand, tParams)
   if strCommand == "LUA_ACTION" then
     local a = tParams.ACTION
     if a == "Refresh" then S.agent = nil; Hello(); Send("REFRESH")
+    elseif a == "PreviewBackground" then PreviewBackground()
     elseif a == "SmokeToggle" then Feature("SMOKE", nil)
     elseif a == "KeepWarmToggle" then Feature("KEEPWARM", nil)
     elseif a == "Shutdown" then Shutdown() end
