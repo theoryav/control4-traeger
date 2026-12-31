@@ -2,6 +2,31 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.31.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "All three drivers: Composer icons redrawn at the right sizes (16 px small, 32 px large). No other changes.",
+      "files": {
+        "traeger_cloud_agent.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.1/traeger_cloud_agent.c4z",
+          "sha256": "41eed4c1f0211098157683bfbb49fc9aae7b27be01cf766d5eff3d19a06b6130"
+        },
+        "traeger_grill.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.1/traeger_grill.c4z",
+          "sha256": "9f0e32326493d183ccce8ab27e9cc6e749002052c1b8b1013b09b92f9d14c408"
+        },
+        "my_traeger.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.1/my_traeger.c4z",
+          "sha256": "abc92c7d46be8628375d4bb9e13b0d414222bc00fb3463c2c442b4ae46c1c57c"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.8",
       "status": "beta",
       "critical": false,
