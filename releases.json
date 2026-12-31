@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.31.4",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Traeger: when the grill is off or asleep but still connected, the tile shows the grill at night with a moon and Z Z Z. Offline keeps its own grey icon. Installs as an update.",
+      "files": {
+        "my_traeger.c4z": {
+          "version": "2026.12.31.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.4/my_traeger.c4z",
+          "sha256": "1876e6bdc718825814ddd9631dea8740174cc6569e47cbc27bb92db222accf33"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.3",
       "status": "beta",
       "critical": false,
