@@ -37,7 +37,7 @@ Only what was confirmed on real hardware is listed here.
 | Traeger Ironwood 650 (WiFire, cloud device type 2106) | Pellet grill, 500 F max, pellet sensor, Super Smoke | Firmware 02.02.05, config 06.010, Traeger app 3.29.0 (1885) | Agent 2026.12.30.1 | Sign-in with the current Traeger endpoints, grill list, live updates, status (state, temperatures, pellet level) | |
 | Same grill | | Firmware 02.02.05 | 1.0.0 (before date versions) | Super Smoke on from Control4 (the Traeger app followed) | |
 
-Control4 controller tested: CORE 3 running OS 4.2.1
+Control4 controller tested: CORE 3 running OS 4.3.0
 
 ## Untested or partly tested
 
