@@ -9,11 +9,11 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
-| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.3 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
+| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.4 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
 
 ## Features
 
-- **My Traeger page:** a second tile that opens a full page for the grill: a Grill card (state, set temperature, grill temperature in a ring), Timer and Probe cards, Super Smoke / Keep Warm / Shut Down buttons and a Pellets bar. Tap a card to change it. Controls show only when the grill can use them (set temperature, Cook/Smoke and Keep Warm while cooking, probe target while the probe is plugged in, timer while cooking, Shut Down with a second tap, Start only when remote start is allowed). The thermostat tile stays as it is.
+- **My Traeger page:** a second tile that opens a full page for the grill: a Grill card (state, set temperature, grill temperature in a ring), Timer and Probe cards, Super Smoke / Keep Warm / Shut Down buttons and a Pellets bar. Tap a card to change it. While cooking, a subtle smoke and flame background follows the grill temperature. Controls show only when the grill can use them (set temperature, Cook/Smoke and Keep Warm while cooking, probe target while the probe is plugged in, timer while cooking, Shut Down with a second tap, Start only when remote start is allowed). The thermostat tile stays as it is.
 - **Thermostat screen:** the current temperature is the grill temperature and the setpoint is the grill's set temperature (165 F up to the grill's maximum).
 - **Modes:** Off, Cook and Smoke. Smoke turns Super Smoke on and limits the setpoint to 225 F. Off shuts the grill down and starts its cool-down.
 - **Extras:** Super Smoke and Keep Warm buttons, plus a probe target list of meat doneness presets (beef and lamb rare to well done, pork, poultry, fish, ground meat, ribs, brisket, pulled pork).

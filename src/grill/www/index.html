@@ -8,7 +8,7 @@
   /* Oswald, SIL Open Font License 1.1 (fonts/OFL.txt) */
   @font-face { font-family: "Oswald"; font-weight: 600; font-style: normal; src: url("fonts/oswald-600.woff2") format("woff2"); }
   :root {
-    --card: rgba(58, 22, 4, .78); --card-on: rgba(92, 36, 6, .92); --sheet: #2a1306;
+    --card: rgba(30, 16, 8, .80); --card-on: rgba(70, 30, 8, .92); --sheet: #2a1306;
     --text: #fff; --dim: rgba(255, 236, 222, .72); --ring: #ff7a1f; --hot: #ff8a2a; --green: #39d98a; --red: #ff5a4a;
     --num: "Oswald", "Roboto Condensed", "Arial Narrow", "sans-serif-condensed", "Helvetica Neue", Arial, sans-serif;
   }
@@ -16,8 +16,11 @@
   html, body { margin: 0; height: 100%; color: var(--text);
     font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none;
-    background: radial-gradient(120% 70% at 50% 38%, #f2650a 0%, #d24f06 45%, #a83c05 100%); background-attachment: fixed; }
-  body.off { background: radial-gradient(120% 70% at 50% 38%, #8a4a24 0%, #5d3218 50%, #3a1f10 100%); }
+    background: #050302; }
+  body.off { background: radial-gradient(120% 75% at 50% 40%, #3a2112 0%, #24140a 55%, #120a05 100%); }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  body.off #bg { display: none; }
+  header, main { position: relative; z-index: 1; }
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
   button:disabled { opacity: .4; cursor: default; }
   .cond { font-family: var(--num); font-stretch: condensed; font-weight: 600; letter-spacing: 0; }
@@ -38,7 +41,7 @@
   @media (min-width: 900px) and (orientation: landscape) { .col { display: flex; } }
 
   .card { background: var(--card); border-radius: 26px; padding: 18px 20px; text-align: left; width: 100%; position: relative;
-    box-shadow: 0 10px 30px rgba(60, 20, 0, .25); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35); border: 1px solid rgba(255, 140, 60, .10); }
   button.card:active { background: var(--card-on); }
   .card .muted { color: var(--dim); font-size: 16px; }
   .chev { position: absolute; right: 16px; top: 18px; width: 9px; height: 9px; border: solid rgba(255,255,255,.5); border-width: 2px 2px 0 0; transform: rotate(45deg); }
@@ -70,7 +73,7 @@
 
   .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
   .act { background: var(--card); border-radius: 24px; height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    font-size: 16px; color: var(--dim); box-shadow: 0 10px 30px rgba(60, 20, 0, .25); border: 2px solid transparent; }
+    font-size: 16px; color: var(--dim); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); border: 2px solid rgba(255, 140, 60, .10); }
   .act svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .act.on { border-color: var(--hot); color: #fff; background: var(--card-on); }
   .act.on svg { stroke: var(--hot); }
@@ -94,8 +97,8 @@
   @keyframes spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
 
   /* settings sheet */
-  .shade { position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; background: var(--sheet); border-radius: 26px 26px 0 0;
+  .shade { z-index: 3; position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .sheet { z-index: 4; position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; background: var(--sheet); border-radius: 26px 26px 0 0;
     padding: 10px 20px calc(70px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); transition: transform .25s ease-out; max-width: 640px; margin: 0 auto; }
   .open .shade { opacity: 1; pointer-events: auto; }
   .open .sheet { transform: none; }
@@ -126,6 +129,7 @@
 </style>
 </head>
 <body class="loading">
+<canvas id="bg"></canvas>
 <header id="hdr"><span class="dot"></span><h1 class="cond" id="name">My Traeger</h1></header>
 
 <main><div class="wrap">
@@ -376,6 +380,7 @@
       $("pbar").className = "pbar" + (S.pellet <= 20 ? " low" : "");
     }
 
+    Fire.set(on && cooking, S.temp, S.unit, S.setMin, S.setMaxSmoke, S.setMaxCook);
     if (sheet && !canOpen(sheet)) closeSheet();
     renderSheet();
 
@@ -491,6 +496,110 @@
   });
 
   setInterval(renderTimer, 1000);
+  // ---- background: smoke at low temperatures, flames above the Super Smoke limit ----
+  // Drawn in code. Runs only while cooking and the page is visible; ~30 frames a second.
+  var Fire = (function () {
+    var cv = $("bg"), ctx = cv.getContext("2d");
+    var W = 0, H = 0, running = false, active = false, raf = 0, last = 0;
+    var smokeT = 0, flameT = 0, smoke = 0, flame = 0;
+    var parts = [];
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function sprite(stops) {
+      var c = document.createElement("canvas"); c.width = c.height = 64;
+      var g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
+    }
+    var SMOKE = sprite([[0, "rgba(190,180,170,1)"], [0.45, "rgba(150,140,130,.45)"], [1, "rgba(120,110,100,0)"]]);
+    var HOT = sprite([[0, "rgba(255,240,180,1)"], [0.3, "rgba(255,180,60,.8)"], [1, "rgba(255,80,0,0)"]]);
+    var WARM = sprite([[0, "rgba(255,150,40,1)"], [0.4, "rgba(230,70,10,.6)"], [1, "rgba(160,20,0,0)"]]);
+
+    function size() {
+      W = cv.width = Math.max(1, Math.round(window.innerWidth / 2));    // half resolution: soft and cheap
+      H = cv.height = Math.max(1, Math.round(window.innerHeight / 2));
+    }
+    window.addEventListener("resize", function () { size(); if (!running) frame(0, true); });
+    size();
+
+    function spawn(kind, anywhere) {
+      if (kind === "s") {
+        var max = 300 + Math.random() * 200;
+        parts.push({ k: "s", x: Math.random() * W, y: anywhere ? Math.random() * H : H + 30, r: 30 + Math.random() * 45, vx: (Math.random() - .5) * .3,
+          vy: -(.35 + Math.random() * .5), life: anywhere ? Math.random() * max * .6 : 0, max: max, ph: Math.random() * 6.3 });
+      } else {
+        var reach = .35 + flame * .65;                                  // hotter = taller flames
+        parts.push({ k: "f", x: W * (.05 + Math.random() * .9), y: H + 6, r: 10 + Math.random() * 16 + flame * 12,
+          vx: (Math.random() - .5) * .5, vy: -(1 + Math.random() * 1.6) * reach * (H / 420), life: 0,
+          max: 40 + Math.random() * 50 * reach, hot: Math.random() < .2, ph: Math.random() * 6.3 });
+      }
+    }
+
+    function frame(t, still) {
+      if (!still) { raf = requestAnimationFrame(frame); if (t - last < 32) return; last = t; }
+      smoke += (smokeT - smoke) * .03; flame += (flameT - flame) * .03;
+      ctx.clearRect(0, 0, W, H);
+      // ember glow along the bottom, stronger with heat
+      var glow = .08 + flame * .35;
+      var g = ctx.createLinearGradient(0, H, 0, H * (1 - (.25 + flame * .45)));
+      g.addColorStop(0, "rgba(255,90,10," + glow.toFixed(3) + ")");
+      g.addColorStop(.5, "rgba(170,40,0," + (glow * .35).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(80,10,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (still) return;
+      var nS = 0, nF = 0, i, p;
+      for (i = 0; i < parts.length; i++) { if (parts[i].k === "s") nS++; else nF++; }
+      if (nS < 40 * smoke && Math.random() < .6 * smoke) spawn("s");
+      for (i = 0; i < 4; i++) if (nF < 150 * flame && Math.random() < flame) spawn("f");
+      var keep = [];
+      for (i = 0; i < parts.length; i++) {
+        p = parts[i]; p.life++;
+        if (p.life > p.max || p.y < -80) continue;
+        keep.push(p);
+        var a = p.life / p.max, fade = a < .15 ? a / .15 : 1 - (a - .15) / .85;
+        if (p.k === "s") {
+          p.x += p.vx + Math.sin(p.ph + p.life * .015) * .25; p.y += p.vy; var r = p.r * (1 + a * 1.4);
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = Math.max(0, fade) * .20 * smoke;
+          ctx.drawImage(SMOKE, p.x - r, p.y - r, r * 2, r * 2);
+        } else {
+          p.x += p.vx + Math.sin(p.ph + p.life * .2) * .4; p.y += p.vy; var rf = p.r * (1 - a * .7);
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = Math.max(0, fade) * (.12 + flame * .10);
+          ctx.drawImage(p.hot ? HOT : WARM, p.x - rf, p.y - rf * 1.5, rf * 2, rf * 3);
+        }
+      }
+      parts = keep;
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+
+    function start() {
+      if (running || !active || document.hidden || reduce) { if (active && reduce) frame(0, true); return; }
+      running = true; last = 0; raf = requestAnimationFrame(frame);
+    }
+    function stop() { running = false; cancelAnimationFrame(raf); }
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+
+    return {
+      // cooking: on/off; temp, smokeMax (Super Smoke limit) and top in the page's units
+      set: function (cooking, temp, unit, bottom, smokeMax, top) {
+        active = !!cooking && temp != null;
+        if (!active) { stop(); parts = []; smoke = flame = 0; ctx.clearRect(0, 0, W, H); return; }
+        var lo = smokeMax || (unit === "C" ? 107 : 225), hi = top || (unit === "C" ? 260 : 500);
+        var x = (temp - lo) / Math.max(1, hi - lo);
+        var b = bottom || (unit === "C" ? 74 : 165);
+        // smoke: light wisps at the lowest setting, thickest at the Super Smoke limit, thinning as flames take over
+        var y = Math.max(0, Math.min(1, (temp - b) / Math.max(1, lo - b)));
+        flameT = x <= 0 ? 0 : Math.min(1, Math.pow(x, .85));
+        smokeT = x <= 0 ? .5 + .5 * y : Math.max(.2, 1 - x * .9);
+        if (!running && smoke === 0 && flame === 0) {         // start at the right level, smoke already drifting
+          smoke = smokeT; flame = flameT;
+          for (var k = 0; k < Math.round(40 * smoke); k++) spawn("s", true);
+        }
+        start();
+      }
+    };
+  })();
 
   // ---- start-up -------------------------------------------------------------
   function hello() { send({ action: "GET_STATE" }); }
@@ -527,6 +636,8 @@
     if (q === "preheat") { demo.state = "Preheating"; demo.temp = 160; demo.mode = "Smoke"; demo.smoke = true; demo.set = 225; demo.probeOn = false; demo.timerLeft = 0; demo.hold = "Off"; }
     if (q === "celsius") { demo.unit = "C"; demo.temp = 120; demo.set = 121; demo.setMin = 74; demo.setMaxCook = 260; demo.setMaxSmoke = 107; demo.step = 1;
       demo.probe = 66; demo.probeTarget = 95; demo.probeMin = 38; demo.probeMax = 99; demo.presets.forEach(function (p) { p.t = Math.round((p.t - 32) * 5 / 9); }); }
+    var tm = q.match(/^temp=(\d+)$/);
+    if (tm) { demo.temp = +tm[1]; demo.set = demo.temp; demo.state = "Cooking"; demo.mode = demo.temp <= 225 ? "Smoke" : "Cook"; demo.smoke = demo.mode === "Smoke"; }
     if (q === "loading") return;
     setTimeout(function () { receiveOne(JSON.stringify(demo)); }, 300);
   }
