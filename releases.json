@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.31.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Traeger: redrawn tile icons, a shaded grill scene for each state (off, heating, smoking, cooking, keep warm, cooling down, error, offline). Same icon names, so it installs as an update.",
+      "files": {
+        "my_traeger.c4z": {
+          "version": "2026.12.31.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.3/my_traeger.c4z",
+          "sha256": "20a3380a9cf6883e54f28ccb7779070b9dfc514955b1a02a53b3ecd710a62dbf"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.2",
       "status": "beta",
       "critical": false,
