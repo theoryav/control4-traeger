@@ -31,6 +31,20 @@ Use **Traeger Grill** or **My Traeger** for a grill, not both. They can run side
 - **Debug Mode:** off by default, and turns itself off after 10 minutes.
 - **Updates from this repo**, and reports to the THEORY Driver Hub when it is installed (see below).
 
+## Graphics
+
+### Icons
+
+![Composer and Navigator icons used by these drivers](docs/icons.png)
+
+Built from the published `.c4z` files with `python3 tools/icon_sheet.py`. Run it again after changing any icon.
+
+### Page preview
+
+<img src="docs/page-preview.png" alt="My Traeger page while cooking and idle" width="420">
+
+_Rendered with sample data._
+
 ## Tested equipment
 
 Only what was confirmed on real hardware is listed here.
