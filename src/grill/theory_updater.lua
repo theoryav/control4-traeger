@@ -1,10 +1,15 @@
 --[[
   theory_updater.lua - GitHub updater add-on for THEORY Control4 drivers.
-  Version 1.1.0. Self-contained. Written from scratch for THEORY.
+  Version 1.2.0. Self-contained. Written from scratch for THEORY.
 
   WHAT IT DOES
   - Reads releases.json from the driver family's GitHub repo.
   - Shows Current Version and Server Version (latest STABLE) as separate properties.
+    Current Version also shows the installed version's status from releases.json,
+    e.g. "2026.12.30.1 (beta)". The status is read again at every check, so a beta
+    later marked stable shows as stable, and a withdrawn one as withdrawn. The last
+    known status is kept across restarts; before the first check (or for a build
+    that isn't in releases.json) only the number is shown.
   - Fills an "Available Versions" dropdown with every version newer than the one
     installed, whatever its status, e.g. "1.16.0 (beta)". "Install Selected Version"
     installs it straight away (no waiting).
@@ -241,6 +246,40 @@ end
 
 function U.DropdownLabel(e) return e.version .. ' (' .. statusLabel(e.release) .. ')' end
 
+-- status label of the INSTALLED version (hidden statuses such as withdrawn included),
+-- or nil when that version isn't in releases.json
+function U.InstalledStatus(manifest, file, version)
+  for _, r in ipairs((manifest and manifest.releases) or {}) do
+    local f = type(r.files) == 'table' and r.files[file] or nil
+    if type(f) == 'table' and U.CompareVersions(tostring(f.version or r.version), version) == 0 then
+      return statusLabel(r)
+    end
+  end
+  return nil
+end
+
+-- what the Current Version property shows: the number, plus the status when known
+function U.CurrentVersionText()
+  local v = tostring(U.cfg and U.cfg.version or '0')
+  if U.installedStatus then return v .. ' (' .. U.installedStatus .. ')' end
+  return v
+end
+
+local PERSIST_KEY = 'TheoryUpdaterInstalledStatus'
+local function persistGet()
+  local ok, v = pcall(function() return C4:PersistGetValue(PERSIST_KEY) end)
+  if ok and type(v) == 'string' then return v end
+  return nil
+end
+local function persistSet(v) pcall(function() C4:PersistSetValue(PERSIST_KEY, v) end) end
+
+local function showCurrentVersion(label)
+  U.installedStatus = label
+  setProp('Current Version', U.CurrentVersionText())
+  local saved = label and (U.cfg.version .. '|' .. label) or ''
+  if saved ~= U.savedStatus then U.savedStatus = saved; persistSet(saved) end
+end
+
 ---------------------------------------------------------------------------
 -- controller side: download, verify, install
 ---------------------------------------------------------------------------
@@ -418,6 +457,7 @@ end
 function U.Apply(manifest)
   local c = U.cfg
   U.entries = U.EntriesFor(manifest, c.file)
+  showCurrentVersion(U.InstalledStatus(manifest, c.file, c.version))
   local stable = U.LatestStable(U.entries)
   setProp('Server Version', stable and stable.version or 'No stable release yet')
   local newer = U.NewerThan(U.entries, c.version)
@@ -495,7 +535,7 @@ end
 -- actions for the Driver Hub (so Claude can check and install through it)
 ---------------------------------------------------------------------------
 function U.StatusText()
-  local lines = { 'Driver file: ' .. tostring(U.cfg.file), 'Current Version: ' .. tostring(U.cfg.version),
+  local lines = { 'Driver file: ' .. tostring(U.cfg.file), 'Current Version: ' .. U.CurrentVersionText(),
     'Server Version (latest stable): ' .. tostring(prop('Server Version')),
     'Automatic Updates: ' .. tostring(prop('Automatic Updates')) .. ', Stable Days: ' .. tostring(prop('Stable Days')),
     'Update Status: ' .. tostring(prop('Update Status')) }
@@ -576,7 +616,11 @@ function U.Setup(cfg)
   U.cfg = cfg or {}
   if not U.cfg.file then pcall(function() U.cfg.file = C4:GetDriverFileName() end) end
   U.cfg.version = tostring(U.cfg.version or '0')
-  setProp('Current Version', U.cfg.version)
+  -- last known status of this exact version (saved at the previous check), if any
+  U.installedStatus, U.savedStatus = nil, persistGet()
+  local sv, sl = tostring(U.savedStatus or ''):match('^(.-)|(.+)$')
+  if sv and sv == U.cfg.version then U.installedStatus = sl end
+  setProp('Current Version', U.CurrentVersionText())
   setProp('Update Status', 'Checking for updates shortly...')
   if not U.hooked then
     local origExec = ExecuteCommand

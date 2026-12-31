@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>My Traeger</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #1a1d24; --card2: #232731; --line: #2c313d;
+    --text: #f1f3f7; --dim: #8d94a5; --accent: #e8701a; --accent-ink: #1c0d02;
+    --blue: #3d8bfd; --green: #3fbf7f; --amber: #f0a830; --red: #ef5350;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 16px 20px 8px; }
+  header .title { flex: 1; min-width: 0; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .model { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+    background: var(--card); font-size: 13px; color: var(--dim); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .online .dot { background: var(--green); }
+  .pellets { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+  .hopper { width: 14px; height: 22px; border: 2px solid var(--dim); border-radius: 2px 2px 4px 4px; position: relative; overflow: hidden; }
+  .hopper i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--accent); transition: height .4s; }
+  .hopper.low i { background: var(--red); }
+
+  main { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 0; overflow-y: auto; }
+  @media (min-width: 760px) and (orientation: landscape) {
+    main { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; }
+    .hero { min-height: calc(100vh - 190px); justify-content: center; }
+    .dial { width: 240px; height: 240px; }
+  }
+
+  .hero { background: var(--card); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .dial { position: relative; width: 190px; height: 190px; margin: 2px 0 12px; }
+  .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(135deg); }
+  .dial .track { fill: none; stroke: var(--card2); stroke-width: 10; stroke-linecap: round; }
+  .dial .arc { fill: none; stroke: var(--state, var(--dim)); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .6s, stroke .3s; }
+  .dial .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .dial .temp { font-size: 52px; font-weight: 300; letter-spacing: -1px; line-height: 1; }
+  .dial .temp small { font-size: 22px; vertical-align: top; margin-left: 2px; color: var(--dim); }
+  .dial .set { color: var(--dim); font-size: 14px; margin-top: 8px; }
+  .heating .dial .arc { animation: glow 1.6s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity: .55; } }
+  .state { font-size: 22px; font-weight: 600; }
+  .sub { color: var(--dim); margin-top: 6px; font-size: 14px; min-height: 18px; }
+
+  /* loading: until the first state arrives */
+  body.loading .pill, body.loading .pellets { visibility: hidden; }
+  body.loading .dial svg { animation: spin 1s linear infinite; }
+  body.loading .dial .arc { stroke: #8d94a5; stroke-dashoffset: 300 !important; }
+  body.loading .controls, body.loading footer { opacity: .35; pointer-events: none; }
+  @keyframes spin { from { transform: rotate(135deg); } to { transform: rotate(495deg); } }
+
+  .controls { display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--card); border-radius: 18px; padding: 14px 16px; }
+  .label { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; display: flex; justify-content: space-between; }
+  .label b { color: var(--text); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 13px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper .v { flex: 1; text-align: center; font-size: 34px; font-weight: 300; }
+  .stepper .v small { font-size: 16px; color: var(--dim); }
+  .round { width: 56px; height: 56px; border-radius: 50%; background: var(--card2); font-size: 30px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .round:active { background: #2d3240; }
+  .hint { color: var(--dim); font-size: 13px; margin-top: 8px; }
+  .seg { display: flex; background: var(--card); border-radius: 14px; padding: 4px; }
+  .seg button { flex: 1; padding: 11px 0; border-radius: 11px; font-size: 15px; color: var(--dim); font-weight: 600; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row .t { flex: 1; }
+  .row .t .n { font-size: 16px; font-weight: 600; }
+  .row .t .d { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .switch { width: 52px; height: 30px; border-radius: 999px; background: var(--card2); position: relative; transition: background .2s; flex: none; }
+  .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #c9ccd4; transition: left .2s; }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { left: 25px; background: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 8px 12px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); font-size: 13.5px; }
+  .chip small { color: var(--dim); margin-left: 4px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .chip.on small { color: var(--accent-ink); }
+  .probe-top { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+  .probe-top .big { font-size: 34px; font-weight: 300; }
+  .probe-top .big small { font-size: 16px; color: var(--dim); }
+  .bar { height: 6px; border-radius: 3px; background: var(--card2); overflow: hidden; margin: -2px 0 12px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s; }
+  .bar.done i { background: var(--green); }
+  .timer-big { font-size: 34px; font-weight: 300; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+  .more { margin-top: 10px; color: var(--dim); font-size: 13px; text-decoration: underline; padding: 4px 0; }
+  .hidden { display: none !important; }
+
+  footer { display: flex; gap: 12px; padding: 14px 20px calc(56px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--bg) 30%); }
+  .btn { flex: 1; height: 56px; border-radius: 16px; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.danger { background: var(--card2); color: #ff8a80; }
+  .btn.danger.arm { background: var(--red); color: #fff; }
+  .btn svg { width: 22px; height: 22px; fill: currentColor; }
+  .footnote { flex: 1; color: var(--dim); font-size: 14px; text-align: center; padding: 8px 0; }
+
+  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+    background: #3a2224; color: #ffb4ab; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90%; transition: all .25s; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .demo { position: fixed; top: 6px; right: 8px; font-size: 11px; color: var(--dim); }
+</style>
+</head>
+<body class="loading">
+<header>
+  <div class="title"><h1 id="name">My Traeger</h1><div class="model">Traeger WiFire</div></div>
+  <span class="pill" id="online"><span class="dot"></span><span id="onlineText">Offline</span></span>
+  <span class="pellets hidden" id="pellets"><span class="hopper" id="hopper"><i id="hopperFill"></i></span><span id="pelletText">--%</span></span>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="dial">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" stroke-dasharray="245 327"></circle>
+        <circle class="arc" id="arc" cx="60" cy="60" r="52" stroke-dasharray="245 327" stroke-dashoffset="245"></circle></svg>
+      <div class="mid"><div class="temp" id="temp">--</div><div class="set" id="setLine"></div></div>
+    </div>
+    <div class="state" id="state">Loading…</div>
+    <div class="sub" id="sub"></div>
+  </section>
+
+  <section class="controls" id="controls">
+    <div class="card" id="setCard">
+      <div class="label"><span>Grill temperature</span><b id="setRange"></b></div>
+      <div class="stepper">
+        <button class="round" id="setDown" aria-label="Lower">&minus;</button>
+        <div class="v" id="setVal">--</div>
+        <button class="round" id="setUp" aria-label="Higher">+</button>
+      </div>
+    </div>
+
+    <div class="seg" id="modeSeg">
+      <button data-mode="Cook">Cook</button>
+      <button data-mode="Smoke">Smoke</button>
+    </div>
+
+    <div class="card row" id="warmRow">
+      <div class="t"><div class="n">Keep Warm</div><div class="d">Holds food warm at low heat</div></div>
+      <button class="switch" id="warm" aria-label="Keep Warm"></button>
+    </div>
+
+    <div class="card" id="probeCard">
+      <div class="label"><span>Meat probe</span><b id="probeState"></b></div>
+      <div id="probeBody">
+        <div class="probe-top"><div class="big" id="probeTemp">--</div><div class="hint" id="probeTargetText" style="margin:0"></div></div>
+        <div class="bar" id="probeBar"><i id="probeFill"></i></div>
+        <div class="stepper" style="margin-bottom:12px">
+          <button class="round" id="probeDown" aria-label="Lower target">&minus;</button>
+          <div class="v" id="probeVal">--</div>
+          <button class="round" id="probeUp" aria-label="Raise target">+</button>
+        </div>
+        <div class="chips" id="presets"></div>
+        <button class="more" id="morePresets"></button>
+      </div>
+      <div class="hint" id="probeNone" style="margin:0">Plug the probe into the grill to see it here.</div>
+    </div>
+
+    <div class="card" id="timerCard">
+      <div class="label"><span>Cook timer</span><b id="timerState"></b></div>
+      <div class="timer-big" id="timerBig">Off</div>
+      <div class="chips" id="holds"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">
+  <button class="btn primary hidden" id="start"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="startText">Start</span></button>
+  <button class="btn danger hidden" id="off"><svg viewBox="0 0 24 24"><path d="M11 3h2v10h-2zM16.6 5.4l1.4-1.4A9 9 0 1 1 6 4l1.4 1.4a7 7 0 1 0 9.2 0z"/></svg><span id="offText">Shut down</span></button>
+  <div class="footnote hidden" id="footnote"></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var HAS_C4 = typeof window.C4 !== "undefined" && window.C4 && typeof window.C4.sendCommand === "function";
+  var S = null;                 // latest state from the driver
+  var lastSeq = -1, lastHeard = 0, toastTimer = null, lastErr = "";
+  var pendingSet = null, pendingSetAt = 0, setTimerId = null;
+  var pendingProbe = null, pendingProbeAt = 0, probeTimerId = null;
+  var startMode = "Cook", showAllPresets = false, offArmed = 0, timerEndAt = 0;
+  var PENDING_MS = 20000;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function show(id, on) { $(id).classList.toggle("hidden", !on); }
+
+  // ---- talking to the driver ------------------------------------------------
+  function send(obj) {
+    if (!HAS_C4) { demoCommand(obj); return; }
+    try { window.C4.sendCommand("PANEL", JSON.stringify(obj), true, true); }
+    catch (e) { console.log("sendCommand failed", e); }
+  }
+
+  // The Navigator wraps DataToUI / variable updates in its own JSON; dig out our state object.
+  function findState(x, depth) {
+    if (depth > 6 || x == null) return null;
+    if (typeof x === "string") {
+      if (x.indexOf("&quot;") >= 0) x = unescapeXml(x);
+      if (x.indexOf('"tg"') === -1 && x.indexOf("{") === -1) return null;
+      try { return findState(JSON.parse(x), depth + 1); } catch (e) {
+        var i = x.indexOf('{"tg":1');
+        if (i >= 0) { try { return JSON.parse(x.slice(i, x.lastIndexOf("}") + 1)); } catch (e2) {} }
+        return null;
+      }
+    }
+    if (typeof x === "object") {
+      if (x.tg === 1) return x;
+      for (var k in x) { if (Object.prototype.hasOwnProperty.call(x, k)) { var r = findState(x[k], depth + 1); if (r) return r; } }
+    }
+    return null;
+  }
+  function unescapeXml(t) {
+    return t.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  }
+  // report the first few raw messages to the driver, so problems show in its log
+  var reported = 0;
+  function report(kind, raw) {
+    if (reported >= 6) return;
+    reported++;
+    var t;
+    try { t = typeof raw === "string" ? raw : JSON.stringify(raw); } catch (e) { t = String(raw); }
+    send({ action: "LOG", text: kind + " #" + reported + ": " + String(t).slice(0, 500) });
+  }
+  function receiveOne(raw) {
+    var st = findState(raw, 0);
+    if (!st && raw && typeof raw === "object") {
+      try { var j = JSON.stringify(raw); if (j.indexOf("&quot;") >= 0) st = findState(unescapeXml(j), 0); } catch (e) {}
+    }
+    if (!st) return false;
+    lastHeard = Date.now();
+    if (st.seq === lastSeq && S) return true;
+    lastSeq = st.seq;
+    S = st;
+    timerEndAt = S.timerLeft > 0 ? Date.now() + S.timerLeft * 1000 : 0;
+    if (pendingSet !== null && (S.set === pendingSet || Date.now() - pendingSetAt > PENDING_MS)) pendingSet = null;
+    if (pendingProbe !== null && (S.probeTarget === pendingProbe || Date.now() - pendingProbeAt > PENDING_MS)) pendingProbe = null;
+    render();
+    return true;
+  }
+  // callbacks may pass more than one argument (e.g. variable name, then value): try each
+  function receiveArgs(kind, args) {
+    var list = Array.prototype.slice.call(args);
+    report(kind + "(" + list.length + " args)", list.length === 1 ? list[0] : list);
+    for (var i = list.length - 1; i >= 0; i--) { if (receiveOne(list[i])) return; }
+  }
+  window.onDataToUi = function () { receiveArgs("onDataToUi", arguments); };
+  window.onVariable = function () { receiveArgs("onVariable", arguments); };
+  window.onSendCommandError = function (m) { toast("Could not reach the controller"); console.log(m); };
+  window.onSubscribeToDataToUiError = function (m) { send({ action: "LOG", text: "subscribeToDataToUi error: " + m }); };
+  window.onSubscribeToVariableError = function (n, m) { send({ action: "LOG", text: "subscribeToVariable error " + n + ": " + m }); };
+
+  // ---- helpers --------------------------------------------------------------
+  function deg(v) { return v == null ? "--" : v + "°"; }
+  function unitTxt(v) { return v == null ? "--" : v + "°" + S.unit; }
+  function curMode() { return S.cooking ? S.mode : startMode; }
+  function maxSet() { return curMode() === "Smoke" ? S.setMaxSmoke : S.setMaxCook; }
+  function shownSet() { return pendingSet !== null ? pendingSet : Math.min(S.set, maxSet()); }
+  function shownProbe() { return pendingProbe !== null ? pendingProbe : (S.probeTarget != null ? S.probeTarget : null); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function hms(sec) {
+    var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+    return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  // ---- rendering ------------------------------------------------------------
+  function render() {
+    if (!S) return;
+    document.body.classList.remove("loading");
+    var on = S.online, cooking = S.cooking;
+    $("name").textContent = S.name || "My Traeger";
+    $("online").className = "pill" + (on ? " online" : "");
+    $("onlineText").textContent = on ? "Online" : "Offline";
+    show("pellets", S.pellet != null);
+    if (S.pellet != null) {
+      $("hopperFill").style.height = S.pellet + "%";
+      $("hopper").className = "hopper" + (S.pellet <= 20 ? " low" : "");
+      $("pelletText").textContent = S.pellet + "%";
+    }
+
+    // hero
+    var heating = cooking && (S.state === "Igniting" || S.state === "Preheating");
+    var color = !on ? "#5b6170" : heating ? "var(--amber)" : cooking ? "var(--accent)" : S.state === "Cool Down" ? "var(--blue)" : "#8d94a5";
+    $("hero").className = "hero" + (heating ? " heating" : "");
+    $("hero").style.setProperty("--state", color);
+    $("temp").innerHTML = S.temp == null ? "--" : esc(S.temp) + "<small>°" + esc(S.unit) + "</small>";
+    $("setLine").textContent = cooking ? "Set " + unitTxt(S.set) : (on ? "Not cooking" : "");
+    var frac = 0;
+    if (S.temp != null && on) frac = cooking && S.set ? S.temp / S.set : S.temp / S.setMaxCook;
+    $("arc").setAttribute("stroke-dashoffset", String(245 - 245 * clamp(frac, 0, 1)));
+    var text;
+    if (!S.agent) text = "Traeger Cloud Agent not found";
+    else if (!S.chosen) text = "Choose a grill in Composer";
+    else if (!S.have) text = "Connecting to Traeger…";
+    else if (!on) text = "Grill offline";
+    else text = cooking && S.mode === "Smoke" ? S.state + " · Smoke" : S.state;
+    $("state").textContent = text;
+    var sub = [];
+    if (!on && S.have) sub.push("Turn the grill on at the grill to control it here");
+    else if (!S.have && S.status) sub.push(S.status);
+    if (on && S.warm) sub.push("Keep Warm on");
+    if (on && S.probeOn && S.probe != null) sub.push("Probe " + unitTxt(S.probe));
+    $("sub").textContent = sub.join(" · ");
+
+    // set temperature: while cooking, or to choose the start temperature
+    var canStart = on && !cooking && S.remoteStart;
+    show("setCard", cooking || canStart);
+    $("setVal").innerHTML = esc(shownSet()) + "<small>°" + esc(S.unit) + "</small>";
+    $("setRange").textContent = curMode() === "Smoke" ? "Smoke: up to " + unitTxt(S.setMaxSmoke) : S.setMin + "–" + unitTxt(S.setMaxCook);
+    $("setDown").disabled = shownSet() <= S.setMin;
+    $("setUp").disabled = shownSet() >= maxSet();
+
+    // Cook / Smoke (Smoke = Super Smoke)
+    show("modeSeg", cooking || canStart);
+    var segs = $("modeSeg").getElementsByTagName("button");
+    for (var i = 0; i < segs.length; i++) segs[i].className = segs[i].getAttribute("data-mode") === curMode() ? "on" : "";
+
+    // Keep Warm: while cooking
+    show("warmRow", cooking);
+    $("warm").className = "switch" + (S.warm ? " on" : "");
+
+    // probe
+    show("probeCard", on);
+    show("probeBody", S.probeOn);
+    show("probeNone", !S.probeOn);
+    $("probeState").textContent = S.probeOn ? "Connected" : "Not connected";
+    if (S.probeOn) {
+      var tgt = shownProbe();
+      $("probeTemp").innerHTML = S.probe == null ? "--" : esc(S.probe) + "<small>°" + esc(S.unit) + "</small>";
+      var done = S.probe != null && S.probeTarget != null && S.probe >= S.probeTarget;
+      $("probeTargetText").textContent = S.probeTarget == null ? "No target set" : (done ? "Target reached" : "Target " + unitTxt(S.probeTarget));
+      $("probeBar").className = "bar" + (done ? " done" : "");
+      $("probeFill").style.width = (S.probe != null && S.probeTarget ? clamp(S.probe / S.probeTarget, 0, 1) * 100 : 0) + "%";
+      $("probeVal").innerHTML = tgt == null ? "--" : esc(tgt) + "<small>°" + esc(S.unit) + "</small>";
+      $("probeDown").disabled = tgt != null && tgt <= S.probeMin;
+      $("probeUp").disabled = tgt != null && tgt >= S.probeMax;
+      var html = "", n = 0, list = S.presets || [];
+      list.forEach(function (p, idx) {
+        var sel = p.id === S.preset;
+        if (!showAllPresets && idx >= 6 && !sel) return;
+        n++;
+        html += '<button class="chip' + (sel ? " on" : "") + '" data-preset="' + esc(p.id) + '">' + esc(p.name) + "<small>" + esc(p.t) + "°</small></button>";
+      });
+      $("presets").innerHTML = html;
+      $("morePresets").textContent = showAllPresets ? "Fewer" : "More doneness presets";
+      show("morePresets", list.length > 6);
+    }
+
+    // timer: while cooking
+    show("timerCard", cooking);
+    renderTimer();
+    var hh = "";
+    (S.holds || []).forEach(function (h) { hh += '<button class="chip' + (S.hold === h ? " on" : "") + '" data-hold="' + esc(h) + '">' + esc(h.replace(" Minutes", " min").replace(" Hours", " h").replace(" Hour", " h")) + "</button>"; });
+    if (timerEndAt) hh += '<button class="chip" data-hold="Off">Cancel</button>';
+    $("holds").innerHTML = hh;
+
+    // footer
+    show("start", canStart);
+    $("startText").textContent = startMode === "Smoke" ? "Start smoking" : "Start cooking";
+    show("off", cooking);
+    if (Date.now() > offArmed) offArmed = 0;
+    $("off").className = "btn danger" + (offArmed ? " arm" : "") + (cooking ? "" : " hidden");
+    $("offText").textContent = offArmed ? "Tap again to shut down" : "Shut down";
+    var note = "";
+    if (on && !cooking && !S.remoteStart) note = "Start the grill at the grill, then control it here.";
+    $("footnote").textContent = note;
+    show("footnote", note !== "");
+
+    if (S.error && S.error !== lastErr) { lastErr = S.error; toast(S.error); }
+    if (!S.error) lastErr = "";
+  }
+
+  function renderTimer() {
+    if (!S) return;
+    var left = timerEndAt ? Math.max(0, Math.round((timerEndAt - Date.now()) / 1000)) : 0;
+    $("timerBig").textContent = left > 0 ? hms(left) : (S.timerDone ? "Done" : "Off");
+    $("timerState").textContent = left > 0 ? "Running" : "";
+  }
+
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.className = "toast show";
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = "toast"; }, 4500);
+  }
+
+  // ---- input ----------------------------------------------------------------
+  function closest(el, attr) { while (el && el !== document) { if (el.getAttribute && el.getAttribute(attr) !== null) return el; el = el.parentNode; } return null; }
+
+  function nudgeSet(dir) {
+    var v = clamp(shownSet() + dir * S.step, S.setMin, maxSet());
+    v = Math.round(v / S.step) * S.step;
+    pendingSet = v; pendingSetAt = Date.now(); render();
+    clearTimeout(setTimerId);
+    setTimerId = setTimeout(function () { send({ action: "SET_TEMP", value: pendingSet }); pendingSetAt = Date.now(); }, 800);
+  }
+  function nudgeProbe(dir) {
+    var base = shownProbe();
+    if (base == null) base = S.unit === "C" ? 63 : 145;
+    var step = S.unit === "C" ? 1 : 5;
+    var v = clamp(Math.round((base + dir * step) / step) * step, S.probeMin, S.probeMax);
+    pendingProbe = v; pendingProbeAt = Date.now(); render();
+    clearTimeout(probeTimerId);
+    probeTimerId = setTimeout(function () { send({ action: "PROBE_TARGET", value: pendingProbe }); pendingProbeAt = Date.now(); }, 800);
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!S) return;
+    var el, t = e.target;
+    if ($("setDown").contains(t)) { if (!$("setDown").disabled) nudgeSet(-1); return; }
+    if ($("setUp").contains(t)) { if (!$("setUp").disabled) nudgeSet(1); return; }
+    if ($("probeDown").contains(t)) { if (!$("probeDown").disabled) nudgeProbe(-1); return; }
+    if ($("probeUp").contains(t)) { if (!$("probeUp").disabled) nudgeProbe(1); return; }
+    if ((el = closest(t, "data-mode"))) {
+      var m = el.getAttribute("data-mode");
+      if (S.cooking) { if (m !== S.mode) send({ action: "MODE", value: m }); }
+      else { startMode = m; if (pendingSet !== null && pendingSet > maxSet()) pendingSet = maxSet(); render(); }
+      return;
+    }
+    if ($("warm").contains(t)) { send({ action: "KEEP_WARM", value: S.warm ? "0" : "1" }); return; }
+    if ((el = closest(t, "data-preset"))) { pendingProbe = null; send({ action: "PROBE_PRESET", value: el.getAttribute("data-preset") }); return; }
+    if ($("morePresets").contains(t)) { showAllPresets = !showAllPresets; render(); return; }
+    if ((el = closest(t, "data-hold"))) { send({ action: "TIMER", value: el.getAttribute("data-hold") }); return; }
+    if ($("start").contains(t)) {
+      if (pendingSet !== null) { clearTimeout(setTimerId); send({ action: "SET_TEMP", value: pendingSet }); }
+      send({ action: "MODE", value: startMode }); return;
+    }
+    if ($("off").contains(t)) {
+      if (offArmed && Date.now() < offArmed) { offArmed = 0; send({ action: "MODE", value: "Off" }); }
+      else { offArmed = Date.now() + 4000; setTimeout(render, 4100); }
+      render(); return;
+    }
+  });
+
+  setInterval(renderTimer, 1000);
+
+  // ---- start-up -------------------------------------------------------------
+  function hello() { send({ action: "GET_STATE" }); }
+  if (HAS_C4) {
+    send({ action: "LOG", text: "page loaded: " + navigator.userAgent.slice(0, 160) });
+    try { window.C4.subscribeToVariable("PANEL_STATE", true); } catch (e) { send({ action: "LOG", text: "subscribeToVariable threw: " + e }); }
+    try { window.C4.subscribeToDataToUi(true); } catch (e) { send({ action: "LOG", text: "subscribeToDataToUi threw: " + e }); }
+    hello();
+    // ask again quickly if the first answer is missed, then say so if nothing comes
+    [600, 1500, 3000, 6000].forEach(function (ms) { setTimeout(function () { if (!S) hello(); }, ms); });
+    setTimeout(function () { if (!S) $("state").textContent = "Still connecting…"; }, 8000);
+    setInterval(function () { if (Date.now() - lastHeard > 60000) hello(); }, 20000);
+  } else {
+    startDemo();
+  }
+
+  // ---- demo (opened outside Control4, e.g. in a browser) --------------------
+  var demo;
+  function startDemo() {
+    var d = document.createElement("div"); d.className = "demo"; d.textContent = "Preview - not connected to Control4"; document.body.appendChild(d);
+    demo = { tg: 1, seq: 1, name: "Pellet grill", chosen: true, agent: true, have: true, online: true, status: "Connected", state: "Cooking", cooking: true,
+      mode: "Cook", unit: "F", temp: 248, set: 250, setMin: 165, setMaxCook: 500, setMaxSmoke: 225, step: 5, smoke: false, warm: false,
+      probeOn: true, probe: 151, probeTarget: 203, probeMin: 100, probeMax: 210,
+      presets: [["beefRare", "Beef/Lamb Rare", 125], ["beefMedRare", "Beef/Lamb Medium Rare", 135], ["beefMedium", "Beef/Lamb Medium", 145],
+        ["beefMedWell", "Beef/Lamb Medium Well", 150], ["beefWell", "Beef/Lamb Well Done", 160], ["pork", "Pork Chops/Loin", 145],
+        ["poultry", "Chicken/Turkey", 165], ["fish", "Fish", 145], ["ground", "Ground Meat", 160], ["ribs", "Ribs", 195],
+        ["brisket", "Brisket", 203], ["pulledPork", "Pulled Pork", 205]].map(function (p) { return { id: p[0], name: p[1], t: p[2] }; }),
+      preset: "brisket", timerLeft: 5025, timerDone: false, holds: ["30 Minutes", "1 Hour", "2 Hours", "3 Hours", "4 Hours", "6 Hours", "8 Hours", "12 Hours"],
+      hold: "2 Hours", pellet: 64, remoteStart: true, error: "" };
+    var q = location.hash.replace("#", "");
+    if (q === "off") { demo.cooking = false; demo.mode = "Off"; demo.state = "Idle"; demo.temp = 71; demo.probeOn = false; demo.timerLeft = 0; demo.hold = "Off"; }
+    if (q === "noremote") { demo.cooking = false; demo.mode = "Off"; demo.state = "Idle"; demo.temp = 71; demo.remoteStart = false; demo.probeOn = false; demo.timerLeft = 0; demo.hold = "Off"; }
+    if (q === "offline") { demo.online = false; demo.cooking = false; demo.mode = "Off"; demo.state = "Offline"; demo.temp = null; demo.probeOn = false; demo.timerLeft = 0; demo.pellet = null; }
+    if (q === "preheat") { demo.state = "Preheating"; demo.temp = 160; demo.mode = "Smoke"; demo.smoke = true; demo.set = 225; demo.probeOn = false; demo.timerLeft = 0; demo.hold = "Off"; }
+    if (q === "celsius") { demo.unit = "C"; demo.temp = 120; demo.set = 121; demo.setMin = 74; demo.setMaxCook = 260; demo.setMaxSmoke = 107; demo.step = 1;
+      demo.probe = 66; demo.probeTarget = 95; demo.probeMin = 38; demo.probeMax = 99; demo.presets.forEach(function (p) { p.t = Math.round((p.t - 32) * 5 / 9); }); }
+    if (q === "loading") return;
+    setTimeout(function () { receiveOne(JSON.stringify(demo)); }, 300);
+  }
+  function demoCommand(o) {
+    if (!demo) return;
+    var a = o.action, v = o.value;
+    if (a === "SET_TEMP") demo.set = v;
+    else if (a === "MODE") {
+      if (v === "Off") { demo.cooking = false; demo.mode = "Off"; demo.state = "Cool Down"; demo.timerLeft = 0; demo.hold = "Off"; }
+      else { if (!demo.cooking) demo.state = "Igniting"; demo.cooking = true; demo.mode = v; demo.smoke = v === "Smoke"; if (v === "Smoke" && demo.set > demo.setMaxSmoke) demo.set = demo.setMaxSmoke; }
+    }
+    else if (a === "KEEP_WARM") demo.warm = v === "1";
+    else if (a === "PROBE_PRESET") { demo.preset = v; demo.presets.forEach(function (p) { if (p.id === v) demo.probeTarget = p.t; }); }
+    else if (a === "PROBE_TARGET") { demo.probeTarget = v; demo.preset = ""; }
+    else if (a === "TIMER") {
+      var secs = { "30 Minutes": 1800, "1 Hour": 3600, "2 Hours": 7200, "3 Hours": 10800, "4 Hours": 14400, "6 Hours": 21600, "8 Hours": 28800, "12 Hours": 43200 }[v] || 0;
+      demo.timerLeft = secs; demo.hold = secs ? v : "Off";
+    }
+    else return;
+    demo.seq++;
+    setTimeout(function () { receiveOne(JSON.stringify(demo)); }, 400);
+  }
+})();
+</script>
+</body>
+</html>

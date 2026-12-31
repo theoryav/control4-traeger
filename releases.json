@@ -2,6 +2,21 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.30.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Traeger Grill: new My Traeger page tile (full grill page next to the thermostat tile). Adding the tile to an existing grill driver needs a delete and re-add. Agent unchanged.",
+      "files": {
+        "traeger_grill.c4z": {
+          "version": "2026.12.30.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.30.2/traeger_grill.c4z",
+          "sha256": "8395cf7e5a93b9fde5cb88fe1f63c5f4e5afcf47686ae7e92d99336eafd1db35"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.1",
       "status": "beta",
       "critical": false,

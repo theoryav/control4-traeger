@@ -1,6 +1,6 @@
 # Control4 drivers for Traeger WiFire grills
 
-These drivers connect Traeger WiFire pellet grills to a Control4 system through the Traeger cloud. They work on the same account as the Traeger app. A grill shows up as a thermostat: you can see grill, probe and pellet status, change the set temperature, run Super Smoke and Keep Warm, and use grill events in programming, for example an announcement when the probe reaches its target.
+These drivers connect Traeger WiFire pellet grills to a Control4 system through the Traeger cloud. They work on the same account as the Traeger app. A grill shows up as a thermostat, plus a **My Traeger** page tile with the whole grill on one screen. You can see grill, probe and pellet status, change the set temperature, run Super Smoke and Keep Warm, and use grill events in programming, for example an announcement when the probe reaches its target.
 
 > These drivers are unofficial. They are not made, endorsed or supported by Traeger or by Snap One / Control4. Traeger and WiFire are trademarks of their owners. Traeger does not publish an API, and these drivers can stop working if Traeger changes its cloud.
 
@@ -9,10 +9,11 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
-| Traeger Grill | `traeger_grill.c4z` | thermostatV2 | 2026.12.30.1 | One per grill. Grill temperature, set temperature, modes, Extras, hold, events and variables |
+| Traeger Grill | `traeger_grill.c4z` | thermostatV2 + UI button | 2026.12.30.2 | One per grill. Thermostat tile (grill temperature, set temperature, modes, Extras, hold) and My Traeger page tile, events and variables |
 
 ## Features
 
+- **My Traeger page:** a second tile that opens a full page for the grill: grill temperature against the set temperature, state, pellet level, probe with doneness presets, cook timer countdown. Controls show only when the grill can use them (set temperature, Cook/Smoke and Keep Warm while cooking, probe target while the probe is plugged in, timer while cooking, Shut Down with a second tap, Start only when remote start is allowed). The thermostat tile stays as it is.
 - **Thermostat screen:** the current temperature is the grill temperature and the setpoint is the grill's set temperature (165 F up to the grill's maximum).
 - **Modes:** Off, Cook and Smoke. Smoke turns Super Smoke on and limits the setpoint to 225 F. Off shuts the grill down and starts its cool-down.
 - **Extras:** Super Smoke and Keep Warm buttons, plus a probe target list of meat doneness presets (beef and lamb rare to well done, pork, poultry, fish, ground meat, ribs, brisket, pulled pork).
@@ -53,6 +54,7 @@ These follow the same cloud protocol but have not been confirmed on a grill yet.
 | Celsius grills | Untested | Converted in the driver |
 | Grills without a pellet sensor | Untested | Pellet level shows "No pellet sensor" |
 | Thermostat Extras and hold on the Control4 apps | Untested | |
+| My Traeger page tile | Untested | New in 2026.12.30.2 |
 
 ## Known limitations
 
@@ -71,12 +73,14 @@ These follow the same cloud protocol but have not been confirmed on a grill yet.
 1. Download both `.c4z` files from the newest folder in [`c4z/`](c4z/).
 2. In Composer Pro, add **Traeger Cloud Agent** under Agents.
 3. In the agent's Properties, enter the Traeger app email and password. It signs in by itself. Check **Account Status**, **Grills Found** and **Live Updates**.
-4. Add one **Traeger Grill** driver per grill and choose the grill in its **Grill** property. With one grill on the account, it is chosen automatically.
+4. Add one **Traeger Grill** driver per grill and choose the grill in its **Grill** property. With one grill on the account, it is chosen automatically. The driver makes two tiles in its room: the thermostat and **My Traeger** (shown under Comfort).
 5. Set **Allow Remote Start** only if lighting the grill unattended is safe where it stands. Refresh Navigators.
 
 ## Updates
 
 Both drivers check this repo's `releases.json`. **Current Version** shows what is installed and **Server Version** the newest stable release. **Available Versions** lists every newer release, beta included; pick one and run **Install Selected Version**, or run **Update to Latest Stable**. **Automatic Updates** is off by default. When on, it installs stable releases once they have been stable for **Stable Days**, between 2 and 5 AM. Downloads are checked against their SHA-256 first.
+
+**My Traeger tile on an existing grill driver:** Control4 creates a driver's tiles only when the driver is added. Updating a grill driver from 2026.12.30.1 brings the new code, but the My Traeger tile appears only after the grill driver is deleted and added again (then choose the grill, room, keypad bindings and programming again). The agent does not need to be re-added.
 
 Versions are dates: `YYYY.MM.DD.N` (build date and build number that day). Release status (beta, stable and so on) is kept separately in `releases.json`.
 
