@@ -8,9 +8,9 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.31.1 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
-| Traeger Grill | `traeger_grill.c4z` | thermostatV2 | 2026.12.31.1 | One per grill, thermostat style. Grill temperature, set temperature, modes, Extras, hold, events and variables |
-| My Traeger | `my_traeger.c4z` | UI button (web page) | 2026.12.31.4 | One per grill, full-page style. The grill page, a tile icon that follows the grill state, plus the same events, variables, commands and keypad buttons |
+| Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2026.12.31.5 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
+| Traeger Grill | `traeger_grill.c4z` | thermostatV2 | 2026.12.31.5 | One per grill, thermostat style. Grill temperature, set temperature, modes, Extras, hold, events and variables |
+| My Traeger | `my_traeger.c4z` | UI button (web page) | 2026.12.31.5 | One per grill, full-page style. The grill page, a tile icon that follows the grill state, plus the same events, variables, commands and keypad buttons |
 
 Use **Traeger Grill** or **My Traeger** for a grill, not both. They can run side by side on the same grill if you really want both screens.
 
@@ -142,6 +142,8 @@ cd ../mytraeger && zip -X -r ../../my_traeger.c4z driver.xml driver.lua hub_repo
 Set `DRIVER_VERSION` in driver.lua and `<version>` in driver.xml (`YYYYMMDDNN`) for every build.
 
 Tests: `cd src && lua5.1 test_harness.lua agent grill mytraeger`
+
+Documentation: each driver's Documentation tab (`src/<driver>/www/documentation.html`) is made by `python3 tools/docgen.py` from `src/<driver>/doc.yaml`, driver.xml and driver.lua. Edit doc.yaml, not the HTML. Run `python3 tools/docgen.py --check` before every build: it fails if any property, action, command, event, variable or connection is not documented, or if the version history doesn't match the driver's version.
 
 ## Licence
 

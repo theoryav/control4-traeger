@@ -1,0 +1,51 @@
+summary: |
+  <p>Signs in to a Traeger account and connects Control4 to the Traeger WiFire grills on it. Add one <b>Traeger Grill</b> (thermostat) or <b>My Traeger</b> (full page) driver per grill; they find this agent automatically.</p>
+  <p><b>Unofficial API.</b> Traeger does not publish an API. This driver uses the same cloud endpoints as the Traeger app, which Traeger can change at any time. Not made, endorsed or supported by Traeger or by Snap One / Control4.</p>
+setup: |
+  <ol>
+  <li>Add the Traeger Cloud Agent (Agents) and a Traeger Grill or My Traeger driver for each grill.</li>
+  <li>Enter the Traeger app <b>Email</b> and <b>Password</b>. The agent signs in by itself; or run the <b>Sign In</b> action.</li>
+  <li>Check <b>Account Status</b>, <b>Grills Found</b> and <b>Live Updates</b>.</li>
+  <li>On each grill driver, choose the grill in the <b>Grill</b> property (picked automatically when the account has one grill).</li>
+  </ol>
+sections:
+- heading: How it works
+  html: |
+    <ul>
+    <li>Sign-in returns a token (about 1 hour); the agent signs in again when it expires.</li>
+    <li><code>GET /users/self</code> lists the grills (thingName, friendlyName).</li>
+    <li><code>POST /mqtt-connections</code> returns a pre-signed AWS IoT WebSocket URL. The agent connects with MQTT 3.1.1 over secure WebSocket, subscribes to <code>prod/thing/update/&lt;grill&gt;</code> and renews the address before it expires.</li>
+    <li>Commands: <code>POST /things/&lt;grill&gt;/commands {"command": "..."}</code>. Codes: 90 refresh, 11,T set grill temp, 14,T probe target, 12,S timer seconds, 17 shut down, 18/19 Keep Warm on/off, 20/21 Super Smoke on/off.</li>
+    <li>There is no status polling: status only arrives over the live connection. If it drops, the agent retries (15 s, doubling to 5 minutes).</li>
+    </ul>
+properties:
+  Email: Email you sign in to the Traeger app with.
+  Password: Password for that account. It is kept only in this property and never reported.
+  API Endpoints: '<b>Auto</b> (default) tries the Current endpoints, then Legacy, and remembers which worked. <b>Current</b>: auth-api / mobile-iot-api.iot.traegergrills.io (2026). <b>Legacy</b>: AWS Cognito + API gateway used before 2026.'
+  Account Status: Sign-in result and which endpoints were used.
+  Grills Found: Grills on the account.
+  Live Updates: State of the MQTT live-update connection.
+  Linked Grills: Grill drivers using this agent.
+  Last Message: Time and grill of the last status message.
+  Last Error: Last error message.
+actions:
+  Sign In: Signs in with Email and Password and loads the grills on the account.
+  Refresh Grills: Reads the account's grills again and updates linked drivers.
+  Reconnect Live Updates: Drops and reopens the live update connection to the Traeger cloud.
+  Sign Out: Signs out and forgets the saved sign-in.
+events:
+  Sign-In Failed: Signing in fails, for example after a password change. Account Status says why.
+variables:
+  SIGNED_IN: True while the agent is signed in to the Traeger cloud.
+troubleshooting: |
+  <ul>
+  <li><b>Email or password was not accepted</b>: check them in the Traeger app. Accounts created with Apple/Google sign-in have no password; set one in the Traeger app first.</li>
+  <li><b>Sign-in failed (HTTP ...)</b>: Traeger may have changed endpoints. Try API Endpoints = Current or Legacy, turn Debug Mode on and send the Lua output.</li>
+  <li><b>Live Updates retrying</b>: check internet access from the controller to *.iot.us-west-2.amazonaws.com on port 443.</li>
+  </ul>
+history:
+- '2026.12.31.5: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.1: Composer icons redrawn at the right sizes (16 and 32 px).'
+- '2026.12.30.2: Also finds My Traeger drivers; updater add-on 1.2.0.'
+- '2026.12.30.1: GitHub updates, Driver Hub reports (Status Report, Grill Raw Status), tokens kept out of debug output.'
+- '1.0.0 (Nov 2026): First release.'

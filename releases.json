@@ -2,6 +2,31 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2026.12.31.5",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Documentation only: each driver's Documentation tab now uses the same layout, with every property, action, command, event, variable and connection listed and explained. Nothing else changed. Installs as an update.",
+      "files": {
+        "my_traeger.c4z": {
+          "version": "2026.12.31.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.5/my_traeger.c4z",
+          "sha256": "b4e788c3aafa5c10393aa92e6c3dd4df6090fb1619fa339aed23d08957f8ab03"
+        },
+        "traeger_cloud_agent.c4z": {
+          "version": "2026.12.31.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.5/traeger_cloud_agent.c4z",
+          "sha256": "13235a4db0b5d87a9608d8c390af6fb434445fca40d99b6a1fcddca60e2bc899"
+        },
+        "traeger_grill.c4z": {
+          "version": "2026.12.31.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2026.12.31.5/traeger_grill.c4z",
+          "sha256": "41a0c214fa03f3fe7ae6f4b62947eaebac4501b74a3f473418ff4fb80447b15c"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.4",
       "status": "beta",
       "critical": false,

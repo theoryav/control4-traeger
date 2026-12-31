@@ -5,8 +5,8 @@
 	<name>Traeger Cloud Agent</name>
 	<model>Traeger Cloud Agent</model>
 	<created>11/02/2026 19:30</created>
-	<modified>12/31/2026 02:50</modified>
-	<version>2026123101</version>
+	<modified>12/31/2026 17:00</modified>
+	<version>2026123105</version>
 	<control>lua_gen</control>
 	<controlmethod>IP</controlmethod>
 	<driver>DriverWorks</driver>

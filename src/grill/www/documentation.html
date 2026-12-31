@@ -1,13 +1,28 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Traeger Grill</title>
-<style>body{font-family:Arial,sans-serif;font-size:13px;max-width:820px;margin:16px}h1{font-size:20px}h2{font-size:15px;margin-top:20px;border-bottom:1px solid #ccc}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}table{border-collapse:collapse}</style>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:880px;margin:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin-top:24px;padding-bottom:2px;border-bottom:1px solid #ccc}
+h3{font-size:15px;margin:16px 0 6px}p.meta{color:#666;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}tr.grp td{background:#f7f7f7;font-weight:bold}td.n{white-space:nowrap}
+code{font-family:Consolas,monospace;font-size:14px}ul{padding-left:20px}nav{font-size:14px;color:#555;margin:8px 0 4px}
+nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3px solid #999;padding:6px 10px}</style>
 </head><body>
+<!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Traeger Grill</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.31.1</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.5</p>
 <p>One Traeger WiFire grill on the Control4 thermostat interface. Needs the <b>Traeger Cloud Agent</b>, which it finds automatically. Unofficial Traeger cloud API.</p>
 <p>For a full-page grill screen instead of the thermostat, use the <b>My Traeger</b> driver. Most systems use one or the other.</p>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">Thermostat interface</a> &middot; <a href="#s2">Remote start</a> &middot; <a href="#s3">Notes</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
-<h2>Thermostat interface</h2>
+<h2 id="setup">Setup</h2>
+<ol>
+<li>Add the <b>Traeger Cloud Agent</b> (Agents) and sign in.</li>
+<li>Add this driver to the room. Choose the grill in <b>Grill</b> (picked automatically when the account has one grill).</li>
+<li>Optional: bind keypad buttons to <b>Super Smoke Toggle Button</b> and <b>Keep Warm Toggle Button</b> in Connections.</li>
+</ol>
+
+<h2 id="s1">Thermostat interface</h2>
 <ul>
 <li><b>Current temperature</b> = grill temperature. <b>Setpoint</b> = grill set temperature, 165 F (74 C) to the grill's maximum (usually 450 or 500 F), in 5 F or 1 C steps. Arrow presses are gathered and sent 1.5 s after the last one, and only while the grill is cooking.</li>
 <li><b>Scale</b>: <b>Temperature Scale</b> = Grill Setting (default) uses the grill's own F/C setting; Fahrenheit or Celsius forces one. Changing the scale in the thermostat UI sets this property.</li>
@@ -17,54 +32,148 @@
 <li><b>States</b>: Offline, Sleeping, Idle, Igniting, Preheating, Cooking, Custom Cook, Cool Down, Shutdown.</li>
 </ul>
 
-<h2>Remote start</h2>
+<h2 id="s2">Remote start</h2>
 <p><b>Allow Remote Start</b> is No by default: the grill has to be started at the grill. With Yes, Cook (or Set Grill Temperature) on an idle grill sends the set-temperature command. Whether the grill ignites from that depends on the model and firmware, and has not been verified. Only enable it if lighting the grill unattended is safe where it stands.</p>
 
-<h2>Properties</h2>
-<table>
-<tr><th colspan="2">Grill</th></tr>
-<tr><td>Grill</td><td>Grill on the Traeger account.</td></tr>
-<tr><td>Bridge / Status</td><td>Agent link and connection state.</td></tr>
-<tr><td>Temperature Scale</td><td>Grill Setting, Fahrenheit or Celsius.</td></tr>
-<tr><td>Allow Remote Start</td><td>See above.</td></tr>
-<tr><td>When Timer Ends</td><td>Alert Only, Keep Warm or Shut Down (only while cooking).</td></tr>
-<tr><th colspan="2">Current State (read-only)</th></tr>
-<tr><td>Grill State, Grill Temperature, Set Temperature, Probe, Super Smoke, Keep Warm, Timer, Pellet Level, Ambient Temperature, Live Updates</td><td></td></tr>
-<tr><th colspan="2">Alerts</th></tr>
-<tr><td>Pellet Low Alert %</td><td>Fires Pellets Low when the pellet level falls to this value (0 = off). Needs a pellet sensor.</td></tr>
-<tr><th colspan="2">Keypad Buttons</th></tr>
-<tr><td>LED On / Off Color</td><td>Colors for the button connections.</td></tr>
-<tr><th colspan="2">Diagnostics</th></tr>
-<tr><td>Last Commands Received, Last Hold Params, Last Error, Debug Mode</td><td>Last Hold Params shows what the thermostat sent for Hold Until.</td></tr>
-<tr><th colspan="2">Updates</th></tr>
-<tr><td>Current Version, Server Version, Available Versions, Automatic Updates, Stable Days, Update Status</td><td>See Updates below.</td></tr>
-</table>
-
-<h2>Connections</h2>
-<table>
-<tr><td>5001</td><td>Thermostat (proxy)</td></tr>
-<tr><td>300</td><td>Super Smoke Toggle Button (BUTTON_LINK)</td></tr>
-<tr><td>301</td><td>Keep Warm Toggle Button (BUTTON_LINK)</td></tr>
-</table>
-<p>Keypad button LED behavior must be "Follow Connection".</p>
-
-<h2>Programming</h2>
-<p><b>Commands</b>: Set Mode (Cook/Smoke/Off), Set Hold, Set Grill Temperature (F), Set Probe Target, Set Probe Preset (doneness), Set Timer (minutes), Super Smoke (On/Off/Toggle), Keep Warm (On/Off/Toggle), Shut Down, Refresh Status.</p>
-<p><b>Events</b>: Cooking Started, Preheat Complete, Set Temperature Reached (within 5 F, once per start or setpoint change), Cool Down Started, Grill Off, Probe Target Reached (grill alarm, or probe at its target), Timer Done, Pellets Low, Super Smoke On/Off, Keep Warm On/Off, Grill Online, Grill Offline, Command Failed.</p>
-<p><b>Variables</b> (temperatures always in F): GRILL_STATE, GRILL_MODE, IS_COOKING, IS_ONLINE, GRILL_TEMP_F, TARGET_TEMP_F, PROBE_CONNECTED, PROBE_TEMP_F, PROBE_TARGET_F, AMBIENT_TEMP_F, PELLET_LEVEL, SUPER_SMOKE, KEEP_WARM, TIMER_REMAINING_MIN.</p>
-
-<h2>Notes</h2>
+<h2 id="s3">Notes</h2>
 <ul>
 <li>Super Smoke only works on grills that support it and only in the grill's smoke temperature range; the grill ignores it otherwise.</li>
 <li>Programming temperatures (commands and variables) are in F whatever the display scale.</li>
 <li>Status comes only from the live connection. When it is down, Live Updates says so and values may be stale.</li>
 </ul>
 
-<h2>Updates</h2>
-<p>The driver checks <a href="https://github.com/theoryav/control4-traeger">github.com/theoryav/control4-traeger</a> for new releases. <b>Current Version</b> is the installed version, <b>Server Version</b> the newest stable one. <b>Available Versions</b> lists every newer version (beta included); pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. Every download is checked against its SHA-256 before it is installed. Versions are dates: YYYY.MM.DD.N.</p>
-<h2>Driver Hub</h2>
-<p>If the Driver Hub agent is installed, this driver reports its log, state and read-only reports to it, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never reported, and grill ids are shortened. Hub action: Grill Report.</p>
+<h2 id="properties">Properties</h2>
+<table><tr><th>Property</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+<tr class="grp"><td colspan="4">Grill</td></tr>
+<tr><td class="n"><b>Grill</b></td><td>List</td><td></td><td>Grill on the Traeger account.</td></tr>
+<tr><td class="n"><b>Bridge</b></td><td>Read-only</td><td></td><td>The Traeger Cloud Agent this driver found, or a note to add one.</td></tr>
+<tr><td class="n"><b>Status</b></td><td>Read-only</td><td></td><td>Connection state: Connected, grill offline, waiting for live updates, or the last error.</td></tr>
+<tr><td class="n"><b>Temperature Scale</b></td><td>Grill Setting / Fahrenheit / Celsius</td><td>Grill Setting</td><td>Grill Setting, Fahrenheit or Celsius.</td></tr>
+<tr><td class="n"><b>Allow Remote Start</b></td><td>No / Yes</td><td>No</td><td>Yes lets Cook, Smoke and Set Grill Temperature start an idle grill. See <b>Remote start</b>.</td></tr>
+<tr><td class="n"><b>When Timer Ends</b></td><td>Alert Only / Keep Warm / Shut Down</td><td>Alert Only</td><td>What happens when the cook timer ends: alert only, switch to Keep Warm, or shut the grill down. Only while cooking.</td></tr>
+<tr class="grp"><td colspan="4">Current State</td></tr>
+<tr><td class="n"><b>Grill State</b></td><td>Read-only</td><td></td><td>Offline, Sleeping, Idle, Igniting, Preheating, Cooking, Custom Cook, Cool Down or Shutdown.</td></tr>
+<tr><td class="n"><b>Grill Temperature</b></td><td>Read-only</td><td></td><td>Temperature inside the grill.</td></tr>
+<tr><td class="n"><b>Set Temperature</b></td><td>Read-only</td><td></td><td>Temperature the grill is set to.</td></tr>
+<tr><td class="n"><b>Probe</b></td><td>Read-only</td><td></td><td>Probe temperature and its target, or Not connected.</td></tr>
+<tr><td class="n"><b>Super Smoke</b></td><td>Read-only</td><td></td><td>On or Off.</td></tr>
+<tr><td class="n"><b>Keep Warm</b></td><td>Read-only</td><td></td><td>On or Off.</td></tr>
+<tr><td class="n"><b>Timer</b></td><td>Read-only</td><td></td><td>Time left on the cook timer, or the time it ends.</td></tr>
+<tr><td class="n"><b>Pellet Level</b></td><td>Read-only</td><td></td><td>Pellet level in percent, or No pellet sensor.</td></tr>
+<tr><td class="n"><b>Ambient Temperature</b></td><td>Read-only</td><td></td><td>Outdoor temperature the grill reports.</td></tr>
+<tr><td class="n"><b>Live Updates</b></td><td>Read-only</td><td></td><td>Whether the agent's live connection to the Traeger cloud is up. When it is down, the values above may be old.</td></tr>
+<tr class="grp"><td colspan="4">Alerts</td></tr>
+<tr><td class="n"><b>Pellet Low Alert %</b></td><td>0 to 100</td><td>20</td><td>Fires Pellets Low when the pellet level falls to this value (0 = off). Needs a pellet sensor.</td></tr>
+<tr class="grp"><td colspan="4">Keypad Buttons</td></tr>
+<tr><td class="n"><b>LED On Color</b></td><td>Color</td><td>255,96,0</td><td>Keypad button LED color when the linked feature (Super Smoke or Keep Warm) is on.</td></tr>
+<tr><td class="n"><b>LED Off Color</b></td><td>Color</td><td>0,0,0</td><td>Keypad button LED color when the linked feature is off.</td></tr>
+<tr class="grp"><td colspan="4">Diagnostics</td></tr>
+<tr><td class="n"><b>Last Commands Received</b></td><td>Read-only</td><td></td><td>The last commands this driver received, newest first. For troubleshooting.</td></tr>
+<tr><td class="n"><b>Last Hold Params</b></td><td>Read-only</td><td></td><td>What the thermostat sent for its last Hold Until. For troubleshooting.</td></tr>
+<tr><td class="n"><b>Last Error</b></td><td>Read-only</td><td></td><td>Last error message.</td></tr>
+<tr><td class="n"><b>Debug Mode</b></td><td>Off / On</td><td>Off</td><td>On writes detailed lines to the Lua output window. Turns itself Off after 10 minutes.</td></tr>
+<tr class="grp"><td colspan="4">Updates</td></tr>
+<tr><td class="n"><b>Current Version</b></td><td>Read-only</td><td></td><td>Version installed now.</td></tr>
+<tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
+<tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
+<tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
+</table>
 
-<h2>Version history</h2>
-<p>2026.12.31.1 (Dec 2026): Composer icons redrawn at the right sizes (16 and 32 px).<br>2026.12.30.7 (Dec 2026): thermostat only again (the page moved to the My Traeger driver); updater add-on 1.2.0.<br>2026.12.30.2 to .6: withdrawn (had the page tile built in).<br>2026.12.30.1 (Dec 2026): GitHub updates, Driver Hub report (Grill Report).<br>1.2.0 (Nov 2026): probe doneness presets (Extras list and Set Probe Preset command).<br>1.1.0 (Nov 2026): Smoke mode, Extras (Super Smoke, Keep Warm), hold = cook timer with When Timer Ends, Set Temperature Reached event, Celsius display, failed commands no longer leave the UI showing the requested state.<br>1.0.0 (Nov 2026): first release.</p>
+<h2 id="actions">Actions</h2>
+<p>Buttons on the driver's Actions tab in Composer.</p>
+<table><tr><th>Action</th><th>What it does</th></tr>
+<tr><td class="n"><b>Refresh</b></td><td>Finds the agent again and asks the grill for its full status.</td></tr>
+<tr><td class="n"><b>Toggle Super Smoke</b></td><td>Turns Super Smoke on or off.</td></tr>
+<tr><td class="n"><b>Toggle Keep Warm</b></td><td>Turns Keep Warm on or off.</td></tr>
+<tr><td class="n"><b>Shut Down Grill</b></td><td>Starts the grill's shut-down (cool-down) cycle.</td></tr>
+<tr><td class="n"><b>Check for Updates</b></td><td>Checks GitHub now and fills <b>Server Version</b> and <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Install Selected Version</b></td><td>Installs the version picked in <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Update to Latest Stable</b></td><td>Installs the newest stable version.</td></tr>
+</table>
+
+<h2 id="programming">Programming</h2>
+<h3>Commands</h3>
+<table><tr><th>Command</th><th>Parameters</th><th>What it does</th></tr>
+<tr><td class="n"><b>Set Grill Temperature</b></td><td><b>Temperature F</b>: 165 to 500</td><td>Sets the grill temperature in F. Starts an idle grill only when <b>Allow Remote Start</b> is Yes.</td></tr>
+<tr><td class="n"><b>Set Mode</b></td><td><b>Mode</b>: Cook / Smoke / Off</td><td>Cook, Smoke (Super Smoke on, set temperature up to 225 F) or Off (shuts the grill down).</td></tr>
+<tr><td class="n"><b>Set Hold</b></td><td><b>Hold</b>: 30 Minutes / 1 Hour / 2 Hours / 3 Hours / 4 Hours / 6 Hours / 8 Hours / 12 Hours / Off</td><td>Sets the cook timer. Off clears it. Only while cooking.</td></tr>
+<tr><td class="n"><b>Set Probe Target</b></td><td><b>Temperature F</b>: 100 to 210</td><td>Sets the probe target in F.</td></tr>
+<tr><td class="n"><b>Set Probe Preset</b></td><td><b>Doneness</b>: Beef/Lamb Rare / Beef/Lamb Medium Rare / Beef/Lamb Medium / Beef/Lamb Medium Well / Beef/Lamb Well Done / Pork Chops/Loin / Chicken/Turkey / Fish / Ground Meat / Ribs / Brisket / Pulled Pork</td><td>Sets the probe target from a doneness preset (see <b>Thermostat interface</b>).</td></tr>
+<tr><td class="n"><b>Set Timer</b></td><td><b>Minutes</b>: 1 to 1440</td><td>Sets the cook timer in minutes. Only while cooking.</td></tr>
+<tr><td class="n"><b>Super Smoke</b></td><td><b>State</b>: On / Off / Toggle</td><td>Turns Super Smoke on or off, or toggles it.</td></tr>
+<tr><td class="n"><b>Keep Warm</b></td><td><b>State</b>: On / Off / Toggle</td><td>Turns Keep Warm on or off, or toggles it.</td></tr>
+<tr><td class="n"><b>Shut Down</b></td><td>&mdash;</td><td>Starts the shut-down (cool-down) cycle.</td></tr>
+<tr><td class="n"><b>Refresh Status</b></td><td>&mdash;</td><td>Asks the grill for its full status.</td></tr>
+</table>
+<h3>Events</h3>
+<table><tr><th>Event</th><th>When it fires</th></tr>
+<tr><td class="n"><b>Cooking Started</b></td><td>The grill starts igniting, preheating or cooking.</td></tr>
+<tr><td class="n"><b>Preheat Complete</b></td><td>The grill moves from preheating to cooking.</td></tr>
+<tr><td class="n"><b>Cool Down Started</b></td><td>The grill starts its cool-down cycle.</td></tr>
+<tr><td class="n"><b>Grill Off</b></td><td>The grill stops after cooking or cooling down.</td></tr>
+<tr><td class="n"><b>Probe Target Reached</b></td><td>The grill raises its probe alarm, or the probe reaches its target.</td></tr>
+<tr><td class="n"><b>Timer Done</b></td><td>The cook timer ends.</td></tr>
+<tr><td class="n"><b>Pellets Low</b></td><td>The pellet level falls to <b>Pellet Low Alert %</b>.</td></tr>
+<tr><td class="n"><b>Super Smoke On</b></td><td>Super Smoke turns on.</td></tr>
+<tr><td class="n"><b>Super Smoke Off</b></td><td>Super Smoke turns off.</td></tr>
+<tr><td class="n"><b>Keep Warm On</b></td><td>Keep Warm turns on.</td></tr>
+<tr><td class="n"><b>Keep Warm Off</b></td><td>Keep Warm turns off.</td></tr>
+<tr><td class="n"><b>Grill Online</b></td><td>The grill connects to the Traeger cloud.</td></tr>
+<tr><td class="n"><b>Grill Offline</b></td><td>The grill drops off the Traeger cloud (power off or no Wi-Fi).</td></tr>
+<tr><td class="n"><b>Set Temperature Reached</b></td><td>The grill comes within 5 F of its set temperature, once per start or set temperature change.</td></tr>
+<tr><td class="n"><b>Command Failed</b></td><td>A command could not be sent or the grill refused it. <b>Last Error</b> says why.</td></tr>
+</table>
+<h3>Variables</h3>
+<table><tr><th>Variable</th><th>What it holds</th></tr>
+<tr><td class="n"><b>GRILL_STATE</b></td><td>Grill state text, as in <b>Grill State</b>.</td></tr>
+<tr><td class="n"><b>IS_COOKING</b></td><td>True while igniting, preheating or cooking.</td></tr>
+<tr><td class="n"><b>IS_ONLINE</b></td><td>True while the grill is connected.</td></tr>
+<tr><td class="n"><b>GRILL_TEMP_F</b></td><td>Grill temperature in F.</td></tr>
+<tr><td class="n"><b>TARGET_TEMP_F</b></td><td>Set temperature in F.</td></tr>
+<tr><td class="n"><b>PROBE_CONNECTED</b></td><td>True while a probe is plugged in.</td></tr>
+<tr><td class="n"><b>PROBE_TEMP_F</b></td><td>Probe temperature in F (0 with no probe).</td></tr>
+<tr><td class="n"><b>PROBE_TARGET_F</b></td><td>Probe target in F (0 with no target).</td></tr>
+<tr><td class="n"><b>AMBIENT_TEMP_F</b></td><td>Outdoor temperature in F.</td></tr>
+<tr><td class="n"><b>PELLET_LEVEL</b></td><td>Pellet level in percent (0 with no sensor).</td></tr>
+<tr><td class="n"><b>GRILL_MODE</b></td><td>Off, Cook or Smoke.</td></tr>
+<tr><td class="n"><b>SUPER_SMOKE</b></td><td>True while Super Smoke is on.</td></tr>
+<tr><td class="n"><b>KEEP_WARM</b></td><td>True while Keep Warm is on.</td></tr>
+<tr><td class="n"><b>TIMER_REMAINING_MIN</b></td><td>Minutes left on the cook timer.</td></tr>
+</table>
+
+<h2 id="connections">Connections</h2>
+<table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
+<tr><td class="n">5001</td><td><b>Thermostat</b></td><td>Proxy (THERMOSTAT)</td><td>The thermostat interface on Navigators and in programming.</td></tr>
+<tr><td class="n">300</td><td><b>Super Smoke Toggle Button</b></td><td>Control (BUTTON_LINK)</td><td>Link to a keypad button: a press toggles Super Smoke and the LED follows it.</td></tr>
+<tr><td class="n">301</td><td><b>Keep Warm Toggle Button</b></td><td>Control (BUTTON_LINK)</td><td>Link to a keypad button: a press toggles Keep Warm and the LED follows it.</td></tr>
+</table>
+<p>Set the keypad button's LED behavior to Follow Connection.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><b>Bridge says Not found</b>: add the Traeger Cloud Agent, then run <b>Refresh</b>.</li>
+<li><b>Values look old</b>: check <b>Live Updates</b>. When it is down, see the Traeger Cloud Agent.</li>
+<li><b>Cook or Smoke is refused on an idle grill</b>: that is <b>Allow Remote Start</b> = No. Start the grill at the grill.</li>
+<li><b>A command does nothing</b>: <b>Last Error</b> says why, and <b>Command Failed</b> fires. Turn Debug Mode on and send the Lua output when reporting a problem.</li>
+</ul>
+
+<h2 id="updates">Updates</h2>
+<p>The driver checks <a href="https://github.com/theoryav/control4-traeger">github.com/theoryav/control4-traeger</a> for new releases. Versions are dates, YYYY.MM.DD.N (N counts the builds made that day). Run <b>Check for Updates</b> to see what is there: <b>Server Version</b> shows the newest stable release and <b>Available Versions</b> lists every newer one, beta included. Pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. A release marked critical installs in the next 2 to 5 AM window. Every download is checked against its SHA-256 before it is installed.</p>
+
+<h2 id="hub">Driver Hub</h2>
+<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Grill Report.</p>
+
+<h2 id="history">Version history</h2>
+<table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2026.12.31.5</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
+<tr><td class="n">2026.12.31.1</td><td>Composer icons redrawn at the right sizes (16 and 32 px).</td></tr>
+<tr><td class="n">2026.12.30.7</td><td>Thermostat only again (the page moved to the My Traeger driver); updater add-on 1.2.0.</td></tr>
+<tr><td class="n">2026.12.30.2 to .6</td><td>Withdrawn (had the page tile built in).</td></tr>
+<tr><td class="n">2026.12.30.1</td><td>GitHub updates, Driver Hub report (Grill Report).</td></tr>
+<tr><td class="n">1.2.0 (Nov 2026)</td><td>Probe doneness presets (Extras list and Set Probe Preset command).</td></tr>
+<tr><td class="n">1.1.0 (Nov 2026)</td><td>Smoke mode, Extras (Super Smoke, Keep Warm), hold = cook timer with When Timer Ends, Set Temperature Reached event, Celsius display, failed commands no longer leave the UI showing the requested state.</td></tr>
+<tr><td class="n">1.0.0 (Nov 2026)</td><td>First release.</td></tr>
+</table>
 </body></html>

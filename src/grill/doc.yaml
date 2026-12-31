@@ -1,0 +1,122 @@
+summary: |
+  <p>One Traeger WiFire grill on the Control4 thermostat interface. Needs the <b>Traeger Cloud Agent</b>, which it finds automatically. Unofficial Traeger cloud API.</p>
+  <p>For a full-page grill screen instead of the thermostat, use the <b>My Traeger</b> driver. Most systems use one or the other.</p>
+setup: |
+  <ol>
+  <li>Add the <b>Traeger Cloud Agent</b> (Agents) and sign in.</li>
+  <li>Add this driver to the room. Choose the grill in <b>Grill</b> (picked automatically when the account has one grill).</li>
+  <li>Optional: bind keypad buttons to <b>Super Smoke Toggle Button</b> and <b>Keep Warm Toggle Button</b> in Connections.</li>
+  </ol>
+sections:
+- heading: Thermostat interface
+  html: |
+    <ul>
+    <li><b>Current temperature</b> = grill temperature. <b>Setpoint</b> = grill set temperature, 165 F (74 C) to the grill's maximum (usually 450 or 500 F), in 5 F or 1 C steps. Arrow presses are gathered and sent 1.5 s after the last one, and only while the grill is cooking.</li>
+    <li><b>Scale</b>: <b>Temperature Scale</b> = Grill Setting (default) uses the grill's own F/C setting; Fahrenheit or Celsius forces one. Changing the scale in the thermostat UI sets this property.</li>
+    <li><b>Modes</b>: Off, Cook and Smoke. <b>Smoke</b> turns Super Smoke on and limits the setpoint to 225 F (Super Smoke only runs up to 225 F); <b>Cook</b> turns Super Smoke off. Turning Super Smoke on any other way also lowers a higher setpoint to 225 F. Off while cooking shuts the grill down (cool-down cycle). Cook or Smoke while the grill is idle is refused unless <b>Allow Remote Start</b> is Yes.</li>
+    <li><b>Extras</b>: Super Smoke and Keep Warm buttons showing their current state, and a <b>Probe Target</b> list of meat doneness presets: Beef/Lamb Rare 125, Medium Rare 135, Medium 145, Medium Well 150, Well Done 160, Pork Chops/Loin 145, Chicken/Turkey 165, Fish 145, Ground Meat 160, Ribs 195, Brisket 203, Pulled Pork 205 (F). Picking one sets the probe target; the list shows the preset matching the grill's current probe target.</li>
+    <li><b>Hold</b> = the grill's cook timer: 30 Minutes to 12 Hours, or Hold Until a time. Only while cooking. A timer set in the Traeger app shows as Hold Until. Hold Off clears the timer (sends a 0-second timer; not yet verified on a grill). When the timer ends, <b>When Timer Ends</b> decides what happens: Alert Only (default), Keep Warm, or Shut Down.</li>
+    <li><b>States</b>: Offline, Sleeping, Idle, Igniting, Preheating, Cooking, Custom Cook, Cool Down, Shutdown.</li>
+    </ul>
+- heading: Remote start
+  html: |
+    <p><b>Allow Remote Start</b> is No by default: the grill has to be started at the grill. With Yes, Cook (or Set Grill Temperature) on an idle grill sends the set-temperature command. Whether the grill ignites from that depends on the model and firmware, and has not been verified. Only enable it if lighting the grill unattended is safe where it stands.</p>
+- heading: Notes
+  html: |
+    <ul>
+    <li>Super Smoke only works on grills that support it and only in the grill's smoke temperature range; the grill ignores it otherwise.</li>
+    <li>Programming temperatures (commands and variables) are in F whatever the display scale.</li>
+    <li>Status comes only from the live connection. When it is down, Live Updates says so and values may be stale.</li>
+    </ul>
+properties:
+  Grill: Grill on the Traeger account.
+  Bridge: The Traeger Cloud Agent this driver found, or a note to add one.
+  Status: 'Connection state: Connected, grill offline, waiting for live updates, or the last error.'
+  Temperature Scale: Grill Setting, Fahrenheit or Celsius.
+  Allow Remote Start: Yes lets Cook, Smoke and Set Grill Temperature start an idle grill. See <b>Remote start</b>.
+  When Timer Ends: 'What happens when the cook timer ends: alert only, switch to Keep Warm, or shut the grill down. Only while cooking.'
+  Grill State: Offline, Sleeping, Idle, Igniting, Preheating, Cooking, Custom Cook, Cool Down or Shutdown.
+  Grill Temperature: Temperature inside the grill.
+  Set Temperature: Temperature the grill is set to.
+  Probe: Probe temperature and its target, or Not connected.
+  Super Smoke: On or Off.
+  Keep Warm: On or Off.
+  Timer: Time left on the cook timer, or the time it ends.
+  Pellet Level: Pellet level in percent, or No pellet sensor.
+  Ambient Temperature: Outdoor temperature the grill reports.
+  Live Updates: Whether the agent's live connection to the Traeger cloud is up. When it is down, the values above may be old.
+  Pellet Low Alert %: Fires Pellets Low when the pellet level falls to this value (0 = off). Needs a pellet sensor.
+  LED On Color: Keypad button LED color when the linked feature (Super Smoke or Keep Warm) is on.
+  LED Off Color: Keypad button LED color when the linked feature is off.
+  Last Commands Received: The last commands this driver received, newest first. For troubleshooting.
+  Last Hold Params: What the thermostat sent for its last Hold Until. For troubleshooting.
+  Last Error: Last error message.
+actions:
+  Refresh: Finds the agent again and asks the grill for its full status.
+  Toggle Super Smoke: Turns Super Smoke on or off.
+  Toggle Keep Warm: Turns Keep Warm on or off.
+  Shut Down Grill: Starts the grill's shut-down (cool-down) cycle.
+commands:
+  Set Grill Temperature: Sets the grill temperature in F. Starts an idle grill only when <b>Allow Remote Start</b> is Yes.
+  Set Mode: Cook, Smoke (Super Smoke on, set temperature up to 225 F) or Off (shuts the grill down).
+  Set Hold: Sets the cook timer. Off clears it. Only while cooking.
+  Set Probe Target: Sets the probe target in F.
+  Set Probe Preset: Sets the probe target from a doneness preset (see <b>Thermostat interface</b>).
+  Set Timer: Sets the cook timer in minutes. Only while cooking.
+  Super Smoke: Turns Super Smoke on or off, or toggles it.
+  Keep Warm: Turns Keep Warm on or off, or toggles it.
+  Shut Down: Starts the shut-down (cool-down) cycle.
+  Refresh Status: Asks the grill for its full status.
+events:
+  Cooking Started: The grill starts igniting, preheating or cooking.
+  Preheat Complete: The grill moves from preheating to cooking.
+  Cool Down Started: The grill starts its cool-down cycle.
+  Grill Off: The grill stops after cooking or cooling down.
+  Probe Target Reached: The grill raises its probe alarm, or the probe reaches its target.
+  Timer Done: The cook timer ends.
+  Pellets Low: The pellet level falls to <b>Pellet Low Alert %</b>.
+  Super Smoke On: Super Smoke turns on.
+  Super Smoke Off: Super Smoke turns off.
+  Keep Warm On: Keep Warm turns on.
+  Keep Warm Off: Keep Warm turns off.
+  Grill Online: The grill connects to the Traeger cloud.
+  Grill Offline: The grill drops off the Traeger cloud (power off or no Wi-Fi).
+  Set Temperature Reached: The grill comes within 5 F of its set temperature, once per start or set temperature change.
+  Command Failed: A command could not be sent or the grill refused it. <b>Last Error</b> says why.
+variables:
+  GRILL_STATE: Grill state text, as in <b>Grill State</b>.
+  IS_COOKING: True while igniting, preheating or cooking.
+  IS_ONLINE: True while the grill is connected.
+  GRILL_TEMP_F: Grill temperature in F.
+  TARGET_TEMP_F: Set temperature in F.
+  PROBE_CONNECTED: True while a probe is plugged in.
+  PROBE_TEMP_F: Probe temperature in F (0 with no probe).
+  PROBE_TARGET_F: Probe target in F (0 with no target).
+  AMBIENT_TEMP_F: Outdoor temperature in F.
+  PELLET_LEVEL: Pellet level in percent (0 with no sensor).
+  GRILL_MODE: Off, Cook or Smoke.
+  SUPER_SMOKE: True while Super Smoke is on.
+  KEEP_WARM: True while Keep Warm is on.
+  TIMER_REMAINING_MIN: Minutes left on the cook timer.
+connections:
+  Thermostat: The thermostat interface on Navigators and in programming.
+  Super Smoke Toggle Button: 'Link to a keypad button: a press toggles Super Smoke and the LED follows it.'
+  Keep Warm Toggle Button: 'Link to a keypad button: a press toggles Keep Warm and the LED follows it.'
+connections_note: |
+  <p>Set the keypad button's LED behavior to Follow Connection.</p>
+troubleshooting: |
+  <ul>
+  <li><b>Bridge says Not found</b>: add the Traeger Cloud Agent, then run <b>Refresh</b>.</li>
+  <li><b>Values look old</b>: check <b>Live Updates</b>. When it is down, see the Traeger Cloud Agent.</li>
+  <li><b>Cook or Smoke is refused on an idle grill</b>: that is <b>Allow Remote Start</b> = No. Start the grill at the grill.</li>
+  <li><b>A command does nothing</b>: <b>Last Error</b> says why, and <b>Command Failed</b> fires. Turn Debug Mode on and send the Lua output when reporting a problem.</li>
+  </ul>
+history:
+- '2026.12.31.5: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.1: Composer icons redrawn at the right sizes (16 and 32 px).'
+- '2026.12.30.7: Thermostat only again (the page moved to the My Traeger driver); updater add-on 1.2.0.'
+- '2026.12.30.2 to .6: Withdrawn (had the page tile built in).'
+- '2026.12.30.1: GitHub updates, Driver Hub report (Grill Report).'
+- '1.2.0 (Nov 2026): Probe doneness presets (Extras list and Set Probe Preset command).'
+- '1.1.0 (Nov 2026): Smoke mode, Extras (Super Smoke, Keep Warm), hold = cook timer with When Timer Ends, Set Temperature Reached event, Celsius display, failed commands no longer leave the UI showing the requested state.'
+- '1.0.0 (Nov 2026): First release.'
