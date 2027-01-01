@@ -22,7 +22,7 @@ Use **Traeger Grill** or **My Traeger** for a grill, not both. They can run side
 - **Extras:** Super Smoke and Keep Warm buttons, plus a probe target list of meat doneness presets (beef and lamb rare to well done, pork, poultry, fish, ground meat, ribs, brisket, pulled pork).
 - **Hold:** the thermostat hold sets the grill's cook timer, from 30 minutes to 12 hours or until a set time. **When Timer Ends** can alert only, switch to Keep Warm or shut the grill down.
 - **Status:** grill state, grill and ambient temperature, probe temperature and target, timer, pellet level (on grills with a pellet sensor), Super Smoke and Keep Warm.
-- **Events:** Cooking Started, Preheat Complete, Set Temperature Reached, Probe Target Reached, Timer Done, Pellets Low (level set in Properties), Cool Down Started, Grill Off, Super Smoke On/Off, Keep Warm On/Off, Grill Online/Offline, Command Failed.
+- **Events:** Cooking Started, Preheat Complete, Set Temperature Reached, Probe Close to Target (degrees set in Properties, default 5), Probe Target Reached, Timer Done, Pellets Low (level set in Properties), Cool Down Started, Grill Off, Super Smoke On/Off, Keep Warm On/Off, Grill Online/Offline, Grill Error, Command Failed.
 - **Programming commands:** Set Mode, Set Grill Temperature, Set Probe Target, Set Probe Preset, Set Timer, Set Hold, Super Smoke, Keep Warm, Shut Down.
 - **Keypad buttons:** Super Smoke and Keep Warm toggle buttons with LED feedback.
 - **Fahrenheit or Celsius:** follows the grill's own setting, or can be fixed in Properties. Programming values are always in F.
