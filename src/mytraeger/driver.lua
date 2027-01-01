@@ -12,7 +12,7 @@
   theory_updater.lua (updates from GitHub).
 ]]
 
-DRIVER_VERSION = "2026.12.31.5"
+DRIVER_VERSION = "2027.01.01.1"
 UPDATE_REPO = "theoryav/control4-traeger"
 AGENT_C4Z = "traeger_cloud_agent.c4z"
 
@@ -346,6 +346,13 @@ function ApplyStatus(p)
   local probeF, probeSetF = ToF(st.probe), ToF(st.probe_set)
   local probeHit = st.probe_alarm == "1" or (probeOn and probeF and probeSetF and probeSetF > 0
     and (probeF >= probeSetF or (S.probeHit and probeF >= probeSetF - 3)))
+  -- probe close to target: Probe Close Alert degrees (display scale) before the target, 0 = off
+  local closeN = tonumber(Prop("Probe Close Alert")) or 5
+  local closeF = InC() and closeN * 9 / 5 or closeN
+  if probeSetF ~= S.probeNearTarget then S.probeNear = false; S.probeNearTarget = probeSetF end
+  local probeNear = closeN > 0 and probeOn and probeF and probeSetF and probeSetF > 0
+    and (probeF >= probeSetF - closeF or (S.probeNear and probeF >= probeSetF - closeF - 3)) or false
+  local errNow, errWas = tonumber(st.errors) or 0, tonumber(prev.errors) or 0
 
   -- events (only once we have seen the grill before)
   if wasKnown then
@@ -354,7 +361,9 @@ function ApplyStatus(p)
     if pc == "5" and (nc == "6" or nc == "7") then Fire("Preheat Complete") end
     if pc ~= "8" and nc == "8" then Fire("Cool Down Started") end
     if (COOKING[pc] or pc == "8") and not COOKING[nc] and nc ~= "8" then Fire("Grill Off") end
+    if probeNear and not S.probeNear and not S.probeHit then Fire("Probe Close to Target") end
     if probeHit and not S.probeHit then Fire("Probe Target Reached") end
+    if errNow > errWas then Fire("Grill Error") end
     if prev.timer_done ~= "1" and st.timer_done == "1" then Fire("Timer Done"); TimerEnded(cooking) end
     if prev.smoke ~= st.smoke and (st.smoke == "1" or st.smoke == "0") then Fire(st.smoke == "1" and "Super Smoke On" or "Super Smoke Off") end
     if prev.keepwarm ~= st.keepwarm and (st.keepwarm == "1" or st.keepwarm == "0") then Fire(st.keepwarm == "1" and "Keep Warm On" or "Keep Warm Off") end
@@ -363,6 +372,7 @@ function ApplyStatus(p)
     if pp and np and low > 0 and pp > low and np <= low then Fire("Pellets Low") end
   end
   S.probeHit = probeHit and true or false
+  S.probeNear = probeNear and true or false
   if cooking and S.reachArmed and temp and wasKnown and temp >= S.setpoint - REACHED_WITHIN_F then
     S.reachArmed = false
     Fire("Set Temperature Reached")
@@ -1075,8 +1085,8 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
   end
   if IsButton(idBinding) then
     if strCommand == "DO_PUSH" then
-      local now = os.time()
-      if lastPress[idBinding] and now - lastPress[idBinding] < 1 then return end
+      local now = C4.GetTime and C4:GetTime() or os.time() * 1000   -- ms, so the 1 s window doesn't depend on second boundaries
+      if lastPress[idBinding] and now - lastPress[idBinding] < 1000 then return end
       lastPress[idBinding] = now
       Feature(idBinding == BTN_SMOKE and "SMOKE" or "KEEPWARM", nil)
     elseif strCommand == "REQUEST_BUTTON_COLORS" then

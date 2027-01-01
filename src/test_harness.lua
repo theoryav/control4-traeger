@@ -143,6 +143,7 @@ local function newEnv(name, dir, devId)
   function C4:AddVariable(n, v) env._vars[n] = v end
   function C4:SetVariable(n, v) env._vars[n] = v end
   function C4:FireEvent(e) env._events[#env._events + 1] = e end
+  function C4:GetTime() return fakeTime * 1000 + clock end
   function C4:PersistSetValue(k, v) env._persist[k] = v end
   function C4:PersistGetValue(k) return env._persist[k] end
   function C4:JsonEncode(t) return cjson.encode(t) end
@@ -361,8 +362,20 @@ grill.ExecuteCommand("Set Probe Target", { ["Temperature F"] = "203" }); advance
 check(lastCmd() == "14,203", "probe target command")
 push({ probe_con = 1, probe = 150, probe_set = 203 })
 check(grill.Properties["Probe"] == "150 F (target 203 F)" and grill._vars.PROBE_TEMP_F == "150", "probe shown")
+push({ probe = 197 })
+check(not has(grill._events, "Probe Close to Target"), "no Probe Close to Target 6 F away (default 5)")
+push({ probe = 198 })
+check(count(grill._events, "Probe Close to Target") == 1, "Probe Close to Target at 5 F before the target")
+push({ probe = 200 })
+check(count(grill._events, "Probe Close to Target") == 1, "Probe Close to Target fires once per approach")
 push({ probe = 203, probe_alarm_fired = 1 })
 check(has(grill._events, "Probe Target Reached"), "Probe Target Reached event")
+check(count(grill._events, "Probe Close to Target") == 1, "no second close event at the target")
+push({ errors = 1 })
+check(count(grill._events, "Grill Error") == 1, "Grill Error event")
+push({ errors = 1 })
+check(count(grill._events, "Grill Error") == 1, "Grill Error fires once per new error")
+push({ errors = 0 })
 grill.ExecuteCommand("Set Timer", { Minutes = "90" }); advance(200)
 check(lastCmd() == "12,5400", "timer command in seconds")
 push({ cook_timer_start = os.time(), cook_timer_end = os.time() + 5400 })
@@ -381,7 +394,7 @@ check(last(grill, "BUTTON_COLORS", 301).ON_COLOR.COLOR_STR == "ff6000", "button 
 grill.ReceivedFromProxy(301, "DO_PUSH", {}); advance(200)
 check(lastCmd() == "18", "keep warm button toggles on = 18")
 grill.ReceivedFromProxy(301, "DO_PUSH", {}); advance(200)
-check(lastCmd() == "18", "second press within 1 s ignored")
+check(lastCmd() == "18", "second press within 1 s ignored: " .. tostring(lastCmd()))
 advance(1500)
 grill.ExecuteCommand("Keep Warm", { State = "Toggle" }); advance(200)
 check(lastCmd() == "19", "keep warm toggle off = 19")
@@ -574,6 +587,10 @@ page.ExecuteCommand("PANEL", { ACTION = "PROBE_TARGET", VALUE = "160" }); advanc
 check(lastCmd() == "14,160", "page probe target")
 push({ probe_set = 160 })
 check(pageState().preset == "beefWell", "matching preset shown for 160 F")
+page.Properties["Probe Close Alert"] = "10"; page.OnPropertyChanged("Probe Close Alert")
+push({ probe = 151 })
+check(has(page._events, "Probe Close to Target"), "My Traeger: Probe Close to Target uses the property (10 F)")
+push({ probe = 150 })
 page.ExecuteCommand("PANEL", { ACTION = "TIMER", VALUE = "1 Hour" }); advance(500)
 check(lastCmd() == "12,3600", "page timer = 1 hour")
 push({ cook_timer_start = os.time(), cook_timer_end = os.time() + 3600 })

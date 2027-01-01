@@ -46,6 +46,7 @@ properties:
   Ambient Temperature: Outdoor temperature the grill reports.
   Live Updates: Whether the agent's live connection to the Traeger cloud is up. When it is down, the values above may be old.
   Pellet Low Alert %: Fires Pellets Low when the pellet level falls to this value (0 = off). Needs a pellet sensor.
+  Probe Close Alert: Fires Probe Close to Target when the probe comes within this many degrees of its target, in the displayed scale (default 5, 0 = off).
   LED On Color: Keypad button LED color when the linked feature (Super Smoke or Keep Warm) is on.
   LED Off Color: Keypad button LED color when the linked feature is off.
   Last Commands Received: The last commands this driver received, newest first. For troubleshooting.
@@ -72,6 +73,7 @@ events:
   Preheat Complete: The grill moves from preheating to cooking.
   Cool Down Started: The grill starts its cool-down cycle.
   Grill Off: The grill stops after cooking or cooling down.
+  Probe Close to Target: The probe comes within <b>Probe Close Alert</b> degrees of its target, once per approach or target change.
   Probe Target Reached: The grill raises its probe alarm, or the probe reaches its target.
   Timer Done: The cook timer ends.
   Pellets Low: The pellet level falls to <b>Pellet Low Alert %</b>.
@@ -82,6 +84,7 @@ events:
   Grill Online: The grill connects to the Traeger cloud.
   Grill Offline: The grill drops off the Traeger cloud (power off or no Wi-Fi).
   Set Temperature Reached: The grill comes within 5 F of its set temperature, once per start or set temperature change.
+  Grill Error: The grill reports a new error. Check the Traeger app for details.
   Command Failed: A command could not be sent or the grill refused it. <b>Last Error</b> says why.
 variables:
   GRILL_STATE: Grill state text, as in <b>Grill State</b>.
@@ -112,6 +115,7 @@ troubleshooting: |
   <li><b>A command does nothing</b>: <b>Last Error</b> says why, and <b>Command Failed</b> fires. Turn Debug Mode on and send the Lua output when reporting a problem.</li>
   </ul>
 history:
+- '2027.01.01.1: New events Probe Close to Target (with the Probe Close Alert property, default 5 degrees) and Grill Error. Keypad double-press guard now times in milliseconds.'
 - '2026.12.31.5: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: Composer icons redrawn at the right sizes (16 and 32 px).'
 - '2026.12.30.7: Thermostat only again (the page moved to the My Traeger driver); updater add-on 1.2.0.'

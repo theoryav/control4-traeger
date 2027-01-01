@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>My Traeger</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.5</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
 <p>One Traeger WiFire grill as a full page in the Control4 app and on touchscreens. Needs the <b>Traeger Cloud Agent</b>, which it finds automatically. Unofficial Traeger cloud API.</p>
 <p>This is an alternative to the <b>Traeger Grill</b> thermostat driver. Most systems use one or the other; both can run on the same grill.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#s1">The page</a> &middot; <a href="#s2">Remote start</a> &middot; <a href="#s3">Notes</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
@@ -71,6 +71,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>Live Updates</b></td><td>Read-only</td><td></td><td>Whether the agent's live connection to the Traeger cloud is up. When it is down, the values above may be old.</td></tr>
 <tr class="grp"><td colspan="4">Alerts</td></tr>
 <tr><td class="n"><b>Pellet Low Alert %</b></td><td>0 to 100</td><td>20</td><td>Fires Pellets Low when the pellet level falls to this value (0 = off). Needs a pellet sensor.</td></tr>
+<tr><td class="n"><b>Probe Close Alert</b></td><td>0 to 50</td><td>5</td><td>Fires Probe Close to Target when the probe comes within this many degrees of its target, in the displayed scale (default 5, 0 = off).</td></tr>
 <tr class="grp"><td colspan="4">Keypad Buttons</td></tr>
 <tr><td class="n"><b>LED On Color</b></td><td>Color</td><td>255,96,0</td><td>Keypad button LED color when the linked feature (Super Smoke or Keep Warm) is on.</td></tr>
 <tr><td class="n"><b>LED Off Color</b></td><td>Color</td><td>0,0,0</td><td>Keypad button LED color when the linked feature is off.</td></tr>
@@ -130,6 +131,8 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>Grill Online</b></td><td>The grill connects to the Traeger cloud.</td></tr>
 <tr><td class="n"><b>Grill Offline</b></td><td>The grill drops off the Traeger cloud (power off or no Wi-Fi).</td></tr>
 <tr><td class="n"><b>Set Temperature Reached</b></td><td>The grill comes within 5 F of its set temperature, once per start or set temperature change.</td></tr>
+<tr><td class="n"><b>Probe Close to Target</b></td><td>The probe comes within <b>Probe Close Alert</b> degrees of its target, once per approach or target change.</td></tr>
+<tr><td class="n"><b>Grill Error</b></td><td>The grill reports a new error. Check the Traeger app for details.</td></tr>
 <tr><td class="n"><b>Command Failed</b></td><td>A command could not be sent or the grill refused it. <b>Last Error</b> says why.</td></tr>
 </table>
 <h3>Variables</h3>
@@ -174,6 +177,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.1</td><td>New events Probe Close to Target (with the Probe Close Alert property, default 5 degrees) and Grill Error. Keypad double-press guard now times in milliseconds.</td></tr>
 <tr><td class="n">2026.12.31.5</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
 <tr><td class="n">2026.12.31.4</td><td>Off and sleeping grill shows a night scene with a moon and Z Z Z (offline keeps its grey icon).</td></tr>
 <tr><td class="n">2026.12.31.3</td><td>Redrawn tile icons (shaded grill scenes per state).</td></tr>

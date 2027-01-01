@@ -2,6 +2,26 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2027.01.01.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Traeger Grill and My Traeger: new programming events Probe Close to Target (Probe Close Alert property, default 5 degrees, 0 = off) and Grill Error. Keypad double-press guard fixed. Installs as an update; the agent is unchanged.",
+      "files": {
+        "traeger_grill.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.1/traeger_grill.c4z",
+          "sha256": "81e8f70b96ae731898bb4a2a4a7ba25c54e444e1fe7f3aa9b1fc6a17654720df"
+        },
+        "my_traeger.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.1/my_traeger.c4z",
+          "sha256": "60f0846f5e55811ca5f5202d10484be5f39115136d233762387424fa7d6a04b1"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.5",
       "status": "beta",
       "critical": false,

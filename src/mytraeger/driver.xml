@@ -5,8 +5,8 @@
 	<name>My Traeger</name>
 	<model>My Traeger (WiFire grill page)</model>
 	<created>12/30/2026 23:20</created>
-	<modified>12/31/2026 17:00</modified>
-	<version>2026123105</version>
+	<modified>01/01/2027 11:30</modified>
+	<version>2027010101</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -142,6 +142,16 @@
 			<id>15</id>
 			<name>Set Temperature Reached</name>
 			<description>NAME: The grill reached its set temperature (after a start or a setpoint change)</description>
+		</event>
+		<event>
+			<id>16</id>
+			<name>Probe Close to Target</name>
+			<description>NAME: The probe came within the Probe Close Alert degrees of its target</description>
+		</event>
+		<event>
+			<id>17</id>
+			<name>Grill Error</name>
+			<description>NAME: The grill reported an error</description>
 		</event>
 		<event>
 			<id>14</id>
@@ -500,6 +510,13 @@
 				<minimum>0</minimum>
 				<maximum>100</maximum>
 				<default>20</default>
+			</property>
+			<property>
+				<name>Probe Close Alert</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>50</maximum>
+				<default>5</default>
 			</property>
 			<property>
 				<name>Header Buttons</name>
