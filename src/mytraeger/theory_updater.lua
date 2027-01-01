@@ -1,6 +1,6 @@
 --[[
   theory_updater.lua - GitHub updater add-on for THEORY Control4 drivers.
-  Version 1.2.0. Self-contained. Written from scratch for THEORY.
+  Version 1.3.0. Self-contained. Written from scratch for THEORY.
 
   WHAT IT DOES
   - Reads releases.json from the driver family's GitHub repo.
@@ -14,6 +14,8 @@
     installed, whatever its status, e.g. "1.16.0 (beta)". "Install Selected Version"
     installs it straight away (no waiting).
   - "Update to Latest Stable" installs the newest stable version straight away.
+  - Stable Days is hidden while Automatic Updates is Off (it only matters when it
+    is On); shown again as soon as it is turned On, also after restarts and updates.
   - Automatic Updates (Off by default): installs a stable release once it has been
     stable for "Stable Days" days (counted from stable_since), or at once if the
     release is marked critical. Auto installs only run between 2:00 and 5:00 local
@@ -57,7 +59,7 @@
 
 TheoryUpdater = TheoryUpdater or {}
 local U = TheoryUpdater
-U.ADDON_VERSION = '1.1.0'
+U.ADDON_VERSION = '1.3.0'
 U.CHECK_EVERY_S = 6 * 3600
 U.AUTO_WINDOW = { 2, 5 }   -- local hours [start, end)
 U.UNLOCK = 'c29tZXNwZWNpYWxrZXk=++11'
@@ -612,8 +614,15 @@ function U.Handle(cmd, params)
   return false
 end
 
+-- Stable Days only matters with Automatic Updates On: hide it otherwise
+function U.ShowHide()
+  local on = prop('Automatic Updates') == 'On'
+  pcall(function() C4:SetPropertyAttribs('Stable Days', on and 0 or 1) end)
+end
+
 function U.Setup(cfg)
   U.cfg = cfg or {}
+  U.ShowHide()
   if not U.cfg.file then pcall(function() U.cfg.file = C4:GetDriverFileName() end) end
   U.cfg.version = tostring(U.cfg.version or '0')
   -- last known status of this exact version (saved at the previous check), if any
@@ -630,6 +639,7 @@ function U.Setup(cfg)
     end
     local origProp = OnPropertyChanged
     OnPropertyChanged = function(name)
+      if name == 'Automatic Updates' then U.ShowHide() end
       if name == 'Automatic Updates' and prop(name) == 'On' then
         setProp('Update Status', 'Automatic updates on: stable releases after ' .. tostring(prop('Stable Days') or 7) .. ' days, critical at once (2-5 AM)')
       end

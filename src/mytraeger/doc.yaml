@@ -121,6 +121,7 @@ troubleshooting: |
   <li><b>A command does nothing</b>: <b>Last Error</b> says why, and <b>Command Failed</b> fires. Turn Debug Mode on and send the Lua output when reporting a problem.</li>
   </ul>
 history:
+- '2027.01.01.2: Updater 1.3.0: Stable Days is hidden while Automatic Updates is Off. No other changes.'
 - '2027.01.01.1: New events Probe Close to Target (with the Probe Close Alert property, default 5 degrees) and Grill Error. Keypad double-press guard now times in milliseconds.'
 - '2026.12.31.5: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.4: Off and sleeping grill shows a night scene with a moon and Z Z Z (offline keeps its grey icon).'

@@ -2,6 +2,31 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2027.01.01.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Updater 1.3.0 hides Stable Days while Automatic Updates is Off. No other changes.",
+      "files": {
+        "traeger_grill.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.2/traeger_grill.c4z",
+          "sha256": "d1189c220457032c59753a512d5e8e1de8623c33ac292724e68c158b4e83b301"
+        },
+        "my_traeger.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.2/my_traeger.c4z",
+          "sha256": "02da9c2ac375913b2249ab9202ef263d1b0a5c5037cd902053c9e81a5061c37b"
+        },
+        "traeger_cloud_agent.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.2/traeger_cloud_agent.c4z",
+          "sha256": "7875bebbb1ded2a517fd50d2899fd00cd2c01882a821ccf94cba79a4c5fe149b"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.1",
       "status": "beta",
       "critical": false,
