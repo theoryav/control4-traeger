@@ -10,10 +10,10 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>My Traeger</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.2</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.3</p>
 <p>One Traeger WiFire grill as a full page in the Control4 app and on touchscreens. Needs the <b>Traeger Cloud Agent</b>, which it finds automatically. Unofficial Traeger cloud API.</p>
 <p>This is an alternative to the <b>Traeger Grill</b> thermostat driver. Most systems use one or the other; both can run on the same grill.</p>
-<nav><a href="#setup">Setup</a> &middot; <a href="#s1">The page</a> &middot; <a href="#s2">Remote start</a> &middot; <a href="#s3">Notes</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">The page</a> &middot; <a href="#s2">Remote start</a> &middot; <a href="#s3">Notes</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#ideas">Ideas and examples</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
 <h2 id="setup">Setup</h2>
 <ol>
@@ -154,6 +154,27 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>PANEL_STATE</b></td><td>Page state (JSON) for the My Traeger page. Not meant for programming.</td></tr>
 </table>
 
+<h2 id="ideas">Ideas and examples</h2>
+<p>Ways to use this driver, with the reasons behind them. Adjust the names and numbers to your project.</p>
+<h3>A warning shortly before the probe reaches its target</h3>
+<p>Meat keeps cooking after it comes off the grill, and it takes a few minutes to get outside. An alert a few degrees early means the food comes off on time instead of overcooked.</p>
+<p><b>How:</b> Set <b>Probe Close Alert</b> (default 5 degrees, 0 = off) and program an announcement or push notification on <b>Probe Close to Target</b>. Use <b>Probe Target Reached</b> for the final call. <b>PROBE_TEMP_F</b> and <b>PROBE_TARGET_F</b> can go in the message text.</p>
+<h3>Don't run out of pellets on a long cook</h3>
+<p>Running out of pellets in the middle of a long smoke drops the temperature and can ruin hours of cooking, often while nobody is watching the grill.</p>
+<p><b>How:</b> Set <b>Pellet Low Alert %</b> and send a push notification on <b>Pellets Low</b>. This needs a grill with a pellet sensor.</p>
+<h3>Know when the grill is ready for the food</h3>
+<p>Preheating takes a while, and walking out to check it again and again is a waste.</p>
+<p><b>How:</b> Announce on <b>Preheat Complete</b>, or on <b>Set Temperature Reached</b> after a temperature change during a cook.</p>
+<h3>Decide what happens when the timer ends</h3>
+<p>If nobody is there when the cook timer runs out, food left at cooking temperature keeps cooking. Some cooks want the grill to hold the food warm, others want it shut down.</p>
+<p><b>How:</b> Set <b>When Timer Ends</b> to <b>Keep Warm</b> or <b>Shut Down</b> (default <b>Alert Only</b>), and announce on <b>Timer Done</b>.</p>
+<h3>Hear about problems during an unattended cook</h3>
+<p>A flame-out or a lost connection during a long cook is only fixable if someone finds out in time.</p>
+<p><b>How:</b> Send a push notification on <b>Grill Error</b> and <b>Grill Offline</b>. <b>IS_ONLINE</b> and <b>GRILL_STATE</b> can be checked in conditionals.</p>
+<h3>Super Smoke and Keep Warm on a patio keypad</h3>
+<p>Handy buttons near the grill or the back door save opening an app with greasy hands.</p>
+<p><b>How:</b> Bind a keypad button to the <b>Super Smoke Toggle Button</b> or <b>Keep Warm Toggle Button</b> connection; the LED follows the state in <b>LED On Color</b> and <b>LED Off Color</b>.</p>
+
 <h2 id="connections">Connections</h2>
 <table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
 <tr><td class="n">5001</td><td><b>My Traeger</b></td><td>Proxy (UIBUTTON)</td><td>The My Traeger page and tile on Navigators.</td></tr>
@@ -177,6 +198,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.3</td><td>The Documentation tab has a new Ideas and examples section. No other changes.</td></tr>
 <tr><td class="n">2027.01.01.2</td><td>Updater 1.3.0: Stable Days is hidden while Automatic Updates is Off. No other changes.</td></tr>
 <tr><td class="n">2027.01.01.1</td><td>New events Probe Close to Target (with the Probe Close Alert property, default 5 degrees) and Grill Error. Keypad double-press guard now times in milliseconds.</td></tr>
 <tr><td class="n">2026.12.31.5</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
