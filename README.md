@@ -6,11 +6,13 @@ These drivers connect Traeger WiFire pellet grills to a Control4 system through 
 
 ## Drivers in this repo
 
-| Driver | File | Type | Version | What it does |
-|---|---|---|---|---|
-| Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2027.01.01.3 | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
-| Traeger Grill | `traeger_grill.c4z` | thermostatV2 | 2027.01.01.3 | One per grill, thermostat style. Grill temperature, set temperature, modes, Extras, hold, events and variables |
-| My Traeger | `my_traeger.c4z` | UI button (web page) | 2027.01.01.3 | One per grill, full-page style. The grill page, a tile icon that follows the grill state, plus the same events, variables, commands and keypad buttons |
+| Driver | File | Type | Version | Status | What it does |
+|---|---|---|---|---|---|
+| Traeger Cloud Agent | `traeger_cloud_agent.c4z` | Agent | 2027.01.01.3 | beta | Signs in to the Traeger account, lists the grills, keeps one live-update connection for all of them and sends commands |
+| Traeger Grill | `traeger_grill.c4z` | thermostatV2 | 2027.01.01.3 | beta | One per grill, thermostat style. Grill temperature, set temperature, modes, Extras, hold, events and variables |
+| My Traeger | `my_traeger.c4z` | UI button (web page) | 2027.01.01.3 | beta | One per grill, full-page style. The grill page, a tile icon that follows the grill state, plus the same events, variables, commands and keypad buttons |
+
+Status is the release status the updater sees in `releases.json` (beta, release candidate or stable). `python3 tools/readme_status.py` checks this table against it, and `--fix` updates it.
 
 Use **Traeger Grill** or **My Traeger** for a grill, not both. They can run side by side on the same grill if you really want both screens.
 
