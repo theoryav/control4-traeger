@@ -2,6 +2,31 @@
   "family": "traeger",
   "releases": [
     {
+      "version": "2027.01.01.4",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-02",
+      "stable_since": null,
+      "notes": "Adds the MIT licence notice (Steven Stogrin and THEORY) to the code, driver.xml and Documentation tab. No other changes.",
+      "files": {
+        "traeger_cloud_agent.c4z": {
+          "version": "2027.01.01.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.4/traeger_cloud_agent.c4z",
+          "sha256": "1bb10972c846a87fcebb1ce0d37dd4981aabac736f69021deaf113b72fa7f30a"
+        },
+        "traeger_grill.c4z": {
+          "version": "2027.01.01.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.4/traeger_grill.c4z",
+          "sha256": "78b2d83c862e0371c0c9d4e68060c91875af3d888046998086589f9f437bf03b"
+        },
+        "my_traeger.c4z": {
+          "version": "2027.01.01.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-traeger/main/c4z/2027.01.01.4/my_traeger.c4z",
+          "sha256": "8e69b8f51cec642d02d539ed64edd3f7a42adddd2060ad8abf2aae6647a6ef7c"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.3",
       "status": "beta",
       "critical": false,

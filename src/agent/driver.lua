@@ -15,7 +15,7 @@
   theory_updater.lua (updates from GitHub).
 ]]
 
-DRIVER_VERSION = "2027.01.01.3"
+DRIVER_VERSION = "2027.01.01.4"
 UPDATE_REPO = "theoryav/control4-traeger"
 GRILL_C4Z = "traeger_grill.c4z"
 PAGE_C4Z = "my_traeger.c4z"   -- My Traeger page driver (same messages as the grill driver)
