@@ -149,6 +149,6 @@ Documentation: each driver's Documentation tab (`src/<driver>/www/documentation.
 
 ## Licence
 
-Copyright 2026 THEORY. All code in this repo was written for THEORY.
+Copyright (c) 2026-2027 Steven Stogrin and THEORY. Released under the MIT licence, see [LICENSE](LICENSE): anyone may use, change, share or sell this code, as long as the copyright and licence notice stay with it. It comes with no warranty.
 
-The My Traeger page includes the Oswald font (Copyright 2016 The Oswald Project Authors), used under the SIL Open Font License 1.1. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `src/mytraeger/www/fonts/OFL.txt`.
+The My Traeger page includes the Oswald font (Copyright 2016 The Oswald Project Authors), used under the SIL Open Font License 1.1, which stays with the font instead of MIT. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `src/mytraeger/www/fonts/OFL.txt`.

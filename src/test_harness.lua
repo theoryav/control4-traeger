@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 -- Simulated controller: Traeger Cloud Agent + Traeger Grill, with a fake Traeger cloud and AWS IoT MQTT broker.
 -- Run: lua5.1 test_harness.lua agent grill mytraeger
 local cjson = require("cjson")
